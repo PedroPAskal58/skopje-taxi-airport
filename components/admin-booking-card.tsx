@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { Mail, MessageCircle } from 'lucide-react'
+import { Baby, Mail, MessageCircle } from 'lucide-react'
 import { formatPickupDate } from '@/lib/booking-time'
+import { childAgeLabel, parseChildSeats, suggestedSeatType } from '@/lib/child-seats'
 import { cn } from '@/lib/utils'
 import type { bookings } from '@/lib/db/schema'
 
@@ -33,6 +34,7 @@ const reviewedFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month:
 export function AdminBookingCard({ row, children }: { row: BookingRow; children?: ReactNode }) {
   const status = STATUS[row.status] ?? { label: row.status, className: 'border-border text-muted-foreground' }
   const emailLink = guestEmailLink(row)
+  const childAges = parseChildSeats(row.childSeats)
   const verb = row.status === 'approved' ? 'Confirmed' : row.status === 'rejected' ? 'Declined' : row.status === 'cancelled' ? 'Cancelled' : null
 
   return (
@@ -66,6 +68,23 @@ export function AdminBookingCard({ row, children }: { row: BookingRow; children?
         <div><dt className="text-muted-foreground">Drop-off</dt><dd className="mt-1 font-medium">{row.dropoff || 'As arranged'}</dd></div>
         <div><dt className="text-muted-foreground">Flight</dt><dd className="mt-1 font-medium">{row.flight || 'Not supplied'}</dd></div>
       </dl>
+      {childAges.length > 0 && (
+        <div className="mt-4 flex items-start gap-3 rounded-xl border border-booking/40 bg-booking/10 p-3 text-sm">
+          <Baby className="mt-0.5 size-5 shrink-0 text-booking" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="font-semibold text-foreground">
+              {childAges.length} child {childAges.length === 1 ? 'seat' : 'seats'} needed
+            </p>
+            <ul className="mt-1 flex flex-col gap-0.5 text-muted-foreground">
+              {childAges.map((age, index) => (
+                <li key={index}>
+                  <span className="font-medium text-foreground">{childAgeLabel(age)}</span> · {suggestedSeatType(age)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
       {row.notes && <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Notes: </span>{row.notes}</p>}
       {emailLink && (
         <a href={emailLink.href} className="mt-5 inline-flex items-center gap-2 rounded-full border border-booking px-4 py-2 text-sm font-semibold text-booking transition-colors hover:bg-booking hover:text-background">

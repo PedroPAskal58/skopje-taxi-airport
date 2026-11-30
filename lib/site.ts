@@ -19,6 +19,7 @@ export const nav = [
   { label: 'Transfers', href: '/transfers' },
   { label: 'Ski Transfers', href: '/ski-transfers' },
   { label: 'Routes', href: '/routes' },
+  { label: 'Prices', href: '/prices' },
   { label: 'Why us', href: '/why-us' },
   { label: 'Guides', href: '/guides' },
   { label: 'Fleet', href: '/fleet' },
@@ -28,7 +29,7 @@ export const nav = [
   { label: 'My bookings', href: '/bookings' },
 ]
 
-export const footerNav = nav
+export const footerNav = [...nav, { label: 'Child seats', href: '/skopje-airport-taxi-child-seat' }]
 
 export type VehicleSlug = 'mondeo' | 'kia' | 'van'
 
@@ -188,7 +189,7 @@ export const tours: Record<TourSlug, Tour> = {
     slug: 'ohrid',
     tag: 'Day Trip',
     title: 'Ohrid Day Trip from Skopje',
-    metaTitle: 'Ohrid Day Trip from Skopje',
+    metaTitle: 'Ohrid Day Trip from Skopje | Private Tour with Driver',
     description:
       "Discover Ohrid's UNESCO heritage, Byzantine churches and one of Europe's oldest lakes on a fully private day trip with a professional driver.",
     price: 200,

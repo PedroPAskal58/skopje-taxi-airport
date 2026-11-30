@@ -4,6 +4,7 @@ import { Manrope, Fraunces } from 'next/font/google'
 import { ScrollReveal } from '@/components/scroll-reveal'
 import { BookingCelebration } from '@/components/booking-celebration'
 import { site } from '@/lib/site'
+import { DEFAULT_IMAGE } from '@/lib/seo'
 import './globals.css'
 
 const manrope = Manrope({
@@ -20,7 +21,7 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: 'Skopje Airport Taxi & Private Transfers €25 | 24/7 Fixed Price, Meet & Greet',
+  title: 'Skopje Airport Taxi & Private Transfers €25 | Fixed Price 24/7',
   description:
     'Book your Skopje Airport taxi online. Skopje to Ohrid €140, fixed prices to Skopje city center, Thessaloniki & Pristina. English-speaking drivers, flight tracking, 24/7.',
   applicationName: site.name,
@@ -30,16 +31,16 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
   openGraph: {
-    title: 'Skopje Airport Taxi & Private Transfers €25 | 24/7 Fixed Price, Meet & Greet',
+    title: 'Skopje Airport Taxi & Private Transfers €25 | Fixed Price 24/7',
     description: 'Book your Skopje Airport taxi online. Skopje to Ohrid €140, fixed prices to Skopje city center, Thessaloniki & Pristina. English-speaking drivers, flight tracking, 24/7.',
     url: '/',
     siteName: site.name,
-    images: [{ url: '/og-image.png', width: 1024, height: 1024 }],
+    images: [DEFAULT_IMAGE],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/og-image.png'],
+    images: [DEFAULT_IMAGE.url],
   },
   keywords: [
     'Skopje airport taxi',

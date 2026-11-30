@@ -1,6 +1,9 @@
-import { Plus } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Plus } from 'lucide-react'
 
-const faqs = [
+type FaqItem = { q: string; a: string; link?: { href: string; label: string } }
+
+export const faqs: FaqItem[] = [
   {
     q: 'How do I book a transfer?',
     a: 'Just message us on WhatsApp, Viber, or call — send your flight number, arrival time, number of passengers and destination. We confirm your booking and fixed price right away.',
@@ -16,10 +19,12 @@ const faqs = [
   {
     q: 'Are your prices fixed?',
     a: 'Yes. You get a fixed price confirmed at booking — no meters, no surprises, and no extra charges for luggage, night rides or flight delays.',
+    link: { href: '/prices', label: 'See the full price list' },
   },
   {
     q: 'What payment methods do you accept?',
     a: 'You can pay the driver in cash in Euros (€), British Pounds (£) or US Dollars ($), or in crypto — whichever is easiest for you. We do not accept card payments.',
+    link: { href: '/prices', label: 'Prices and how to pay' },
   },
   {
     q: 'Do I need local currency (Macedonian denars)?',
@@ -40,6 +45,7 @@ const faqs = [
   {
     q: 'Do you offer child seats?',
     a: 'Yes, child and baby seats are available free of charge — just let us know your child’s age when you book.',
+    link: { href: '/skopje-airport-taxi-child-seat', label: 'Booking a taxi with a child seat' },
   },
   {
     q: 'How much luggage can I bring?',
@@ -47,7 +53,8 @@ const faqs = [
   },
   {
     q: 'What vehicles do you use?',
-    a: 'Clean, comfortable, air-conditioned cars for individuals and couples, and spacious vans for families and larger groups. We choose the right vehicle based on your passengers and luggage.',
+    a: 'Clean, comfortable, air-conditioned cars: a Ford Mondeo sedan and a Kia Sportage SUV, each for up to 4 passengers and 3 large bags. A passenger van is coming soon. If you are more than 4 people, message us before you book.',
+    link: { href: '/fleet', label: 'See the fleet' },
   },
   {
     q: 'Do your drivers speak English?',
@@ -84,7 +91,17 @@ export function Faq({ headingLevel: Heading = 'h2' }: { headingLevel?: 'h1' | 'h
                   aria-hidden="true"
                 />
               </summary>
-              <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
+              <div className="pb-5 text-sm leading-relaxed text-muted-foreground">
+                <p>{faq.a}</p>
+                {faq.link && (
+                  <Link
+                    href={faq.link.href}
+                    className="mt-3 inline-flex items-center gap-1.5 font-semibold text-foreground underline underline-offset-4 transition hover:text-gold"
+                  >
+                    {faq.link.label} <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
             </details>
           ))}
         </div>

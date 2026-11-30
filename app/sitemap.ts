@@ -1,13 +1,13 @@
 import type { MetadataRoute } from 'next'
 import { site, tourList, allTransfers } from '@/lib/site'
 import { isSkiTransfer } from '@/lib/ski-transfers'
-import { guides } from '@/lib/guides'
+import { guides, GUIDES_PUBLISHED } from '@/lib/guides'
 
 const seasonalPages = new Set(['/ski-transfers'])
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
-  const staticPages = ['', '/ski-transfers', '/tours', '/transfers', '/routes', '/fleet', '/faq', '/reviews', '/contact', '/book', '/build-trip', '/uber-skopje', '/why-us', '/guides']
+  const staticPages = ['', '/ski-transfers', '/tours', '/transfers', '/routes', '/fleet', '/faq', '/reviews', '/contact', '/book', '/build-trip', '/uber-skopje', '/why-us', '/guides', '/prices', '/skopje-airport-taxi-child-seat']
 
   return [
     ...staticPages.map((path) => ({
@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...guides.map((guide) => ({
       url: `${site.url}/guides/${guide.slug}`,
-      lastModified,
+      lastModified: new Date(GUIDES_PUBLISHED),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),

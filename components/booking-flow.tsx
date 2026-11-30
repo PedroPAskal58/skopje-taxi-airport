@@ -4,6 +4,8 @@ import { useRef, useState } from 'react'
 import { BookingPhoneField } from '@/components/booking-phone-field'
 import { BookingScheduleFields } from '@/components/booking-schedule-fields'
 import { validateBookingDetails } from '@/lib/booking-validation'
+import { ChildSeatField } from '@/components/child-seat-field'
+import { describeChildSeats } from '@/lib/child-seats'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -71,6 +73,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
     flight: '',
     notes: '',
   })
+  const [childAges, setChildAges] = useState<string[]>([])
 
   function update(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -108,6 +111,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
         ['Date', form.date],
         ['Time', form.time],
         ['Passengers', form.passengers],
+        ['Child seats', describeChildSeats(childAges.join(','))],
         ['Pickup', form.pickup],
         ['Drop-off', isTransferBooking ? selectedTransfer?.to ?? form.dropoff : ''],
         ['Flight', isTransferBooking ? form.flight : ''],
@@ -128,7 +132,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
     if (saving) return
     setSubmitError('')
     try {
-      const details = validateBookingDetails({ ...form, dropoff: serviceType === 'transfer' ? selectedTransfer?.to ?? form.dropoff : '' })
+      const details = validateBookingDetails({ ...form, childSeats: childAges.join(','), dropoff: serviceType === 'transfer' ? selectedTransfer?.to ?? form.dropoff : '' })
       requestId.current ??= crypto.randomUUID()
       const id = requestId.current
       // Open the tab synchronously so mobile browsers don't treat it as a blocked popup.
@@ -652,6 +656,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                         />
                       </Field>
                     )}
+                    <ChildSeatField ages={childAges} onChange={setChildAges} />
                     <div className="sm:col-span-2">
                       <Field label="Notes">
                         <textarea
@@ -662,7 +667,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                           placeholder={
                             serviceType === 'tour'
                               ? 'Preferred language, dietary needs, anything else...'
-                              : 'Child seat, extra luggage, anything else...'
+                              : 'Extra luggage, pushchair, anything else...'
                           }
                         />
                       </Field>

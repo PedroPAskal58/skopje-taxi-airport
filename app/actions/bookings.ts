@@ -30,7 +30,7 @@ function serialize(row: typeof bookings.$inferSelect): BookingRecord {
   return {
     id: row.id, key: row.key, title: row.title, car: row.car, name: row.name, phone: row.phone, email: row.email,
     pickup: row.pickup, dropoff: row.dropoff, date: row.date, time: row.time,
-    passengers: String(row.passengers), flight: row.flight, notes: row.notes,
+    passengers: String(row.passengers), flight: row.flight, notes: row.notes, childSeats: row.childSeats,
     status: row.status as BookingRecord['status'], savedAt: row.createdAt.getTime(),
     cancelledAt: row.cancelledAt?.toISOString() ?? null, revision: row.revision,
     channel: row.channel === 'whatsapp' ? 'whatsapp' : 'web',
@@ -108,7 +108,9 @@ export async function updateBooking(id: string, revision: number, input: unknown
     if (!current) return { error: 'Booking not found.' }
     if ((current.key.startsWith('transfer:') || current.key.startsWith('car:')) && details.dropoff.length < 3) return { error: 'Please enter your drop-off location.' }
     // Changing a confirmed ride sends it back to 'requested' so the driver re-confirms the new details.
-    const [row] = await db.update(bookings).set({ ...details, status: 'requested', passengers: Number(details.passengers), pickupAt: new Date(getPickupTimestamp(details.date, details.time)!), updatedAt: new Date(), revision: revision + 1, notificationPending: true }).where(and(eq(bookings.id, id), eq(bookings.userId, userId), eq(bookings.revision, revision), inArray(bookings.status, ['requested', 'approved']), gt(bookings.pickupAt, new Date()))).returning()
+    // The change form does not send child seats, so keep the ones chosen at booking.
+    const { childSeats: _keptChildSeats, ...changes } = details
+    const [row] = await db.update(bookings).set({ ...changes, status: 'requested', passengers: Number(details.passengers), pickupAt: new Date(getPickupTimestamp(details.date, details.time)!), updatedAt: new Date(), revision: revision + 1, notificationPending: true }).where(and(eq(bookings.id, id), eq(bookings.userId, userId), eq(bookings.revision, revision), inArray(bookings.status, ['requested', 'approved']), gt(bookings.pickupAt, new Date()))).returning()
     if (!row) return { error: 'This booking changed or its pickup time has passed. Refresh to see its latest status.' }
     return { booking: serialize(row) }
   } catch { return { error: 'Changes were not saved. Please try again.' } }

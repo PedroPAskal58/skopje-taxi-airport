@@ -1,6 +1,7 @@
 import { isValidPhoneNumber, parsePhoneNumber } from 'libphonenumber-js/max'
 import { formatInTimeZone } from 'date-fns-tz'
 import { BOOKING_TIME_ZONE, getPickupTimestamp } from '@/lib/booking-time'
+import { MAX_CHILD_SEATS } from '@/lib/child-seats'
 
 export type BookingDetails = {
   name: string
@@ -13,6 +14,19 @@ export type BookingDetails = {
   passengers: string
   flight: string
   notes: string
+  childSeats: string
+}
+
+function readChildSeats(value: unknown, passengers: string) {
+  if (value === undefined || value === null || value === '') return ''
+  const ages = typeof value === 'string' ? value.split(',') : []
+  if (!ages.length || ages.length > MAX_CHILD_SEATS || !ages.every(age => /^(?:\d|1[0-2])$/.test(age))) {
+    throw new Error('Please choose the age of each child who needs a seat.')
+  }
+  if (ages.length >= Number(passengers)) {
+    throw new Error('Please count your children in the number of passengers. An adult must travel with them.')
+  }
+  return ages.join(',')
 }
 
 export type BookingRecord = BookingDetails & {
@@ -68,5 +82,6 @@ export function validateBookingDetails(value: unknown, now = Date.now()): Bookin
     dropoff: read('dropoff', 'your drop-off location', 250),
     flight: read('flight', 'a flight number', 30),
     notes: read('notes', 'booking notes', 2000),
+    childSeats: readChildSeats(v.childSeats, passengers),
   }
 }

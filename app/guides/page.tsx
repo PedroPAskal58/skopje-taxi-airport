@@ -3,7 +3,7 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { BookingCta } from '@/components/booking-cta'
 import { GuideCard } from '@/components/guide-card'
-import { guides } from '@/lib/guides'
+import { PRACTICAL_CATEGORY, guides } from '@/lib/guides'
 import { pageMetadata } from '@/lib/seo'
 import { site } from '@/lib/site'
 
@@ -23,7 +23,8 @@ export const metadata: Metadata = pageMetadata({
 })
 
 const routeGuides = guides.filter((guide) => guide.transferSlug)
-const tripGuides = guides.filter((guide) => !guide.transferSlug)
+const practicalGuides = guides.filter((guide) => guide.category === PRACTICAL_CATEGORY)
+const tripGuides = guides.filter((guide) => !guide.transferSlug && guide.category !== PRACTICAL_CATEGORY)
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -66,6 +67,15 @@ export default function GuidesPage() {
               Straight answers for planning your trip: how far each destination is, how long the drive takes,
               what a taxi costs and what to expect at the border.
             </p>
+
+            <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">
+              Taxis, buses and prices
+            </h2>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {practicalGuides.map((guide) => (
+                <GuideCard key={guide.slug} guide={guide} />
+              ))}
+            </div>
 
             <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">Day trip ideas</h2>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

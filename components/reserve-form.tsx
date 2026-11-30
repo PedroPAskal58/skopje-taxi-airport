@@ -4,10 +4,13 @@ import { useRef, useState } from 'react'
 import { BookingPhoneField } from '@/components/booking-phone-field'
 import { BookingScheduleFields } from '@/components/booking-schedule-fields'
 import { validateBookingDetails } from '@/lib/booking-validation'
+import { ChildSeatField } from '@/components/child-seat-field'
+import { describeChildSeats } from '@/lib/child-seats'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import {
+  Baby,
   Users,
   Briefcase,
   Check,
@@ -28,9 +31,13 @@ import {
   pickupPointLabels,
   SKOPJE_AIRPORT_PICKUP,
   type PickupPoint,
+  type Transfer,
 } from '@/lib/transfers'
 import { PickupPointChoice } from '@/components/pickup-point-choice'
+import { RoutePicker } from '@/components/route-picker'
 import { saveBooking } from '@/lib/booking-memory'
+
+import { CarOptionCard } from '@/components/car-option-card'
 
 const vehicleImages: Record<VehicleSlug, string> = {
   mondeo: '/images/fleet-mondeo.webp',
@@ -88,20 +95,44 @@ type Subject =
       image: string
     }
 
+function defaultPickup(transfer?: Pick<Transfer, 'from'>) {
+  if (hasPickupPointChoice(transfer)) return ''
+  return hasLockedAirportPickup(transfer) ? SKOPJE_AIRPORT_PICKUP : transfer?.from ?? ''
+}
+
 export function ReserveForm({
   car,
-  tour,
-  customTour,
-  customTransfer,
-  transfer: transferSlug,
+  tour: initialTour,
+  customTour: initialCustomTour,
+  customTransfer: initialCustomTransfer,
+  transfer: initialTransfer,
+  childSeat,
 }: {
   car?: VehicleSlug
   tour?: TourSlug
   customTour?: boolean
   customTransfer?: boolean
   transfer?: string
+  childSeat?: boolean
 }) {
+  const [routeKey, setRouteKey] = useState(
+    initialTransfer
+      ? `transfer:${initialTransfer}`
+      : initialCustomTransfer
+        ? 'transfer:custom'
+        : initialCustomTour
+          ? 'tour:custom'
+          : initialTour
+            ? `tour:${initialTour}`
+            : '',
+  )
+  const [routeKind, routeSlug] = routeKey.split(':')
+  const customTransfer = routeKey === 'transfer:custom'
+  const customTour = routeKey === 'tour:custom'
+  const transferSlug = routeKind === 'transfer' && !customTransfer ? routeSlug : undefined
+  const tour = routeKind === 'tour' && !customTour ? (routeSlug as TourSlug) : undefined
   const transfer = transferSlug ? getTransfer(transferSlug) : undefined
+  const showRoutePicker = !!childSeat && routeKey !== ''
   const comfortCars: VehicleSlug[] = ['mondeo', 'kia']
   const carOptions = comfortCars
   const initialCar: VehicleSlug = car && (!transfer || car !== 'van') ? car : 'mondeo'
@@ -189,15 +220,31 @@ export function ReserveForm({
     }))
   }
 
+  function chooseRoute(nextKey: string) {
+    const [kind, slug] = nextKey.split(':')
+    const next = kind === 'transfer' ? getTransfer(slug) : undefined
+    setRouteKey(nextKey)
+    setPickupPoint('city')
+    setForm((prev) => ({
+      ...prev,
+      pickup: defaultPickup(next),
+      dropoff: next?.to ?? '',
+      destination: '',
+      flight: kind === 'tour' ? '' : prev.flight,
+    }))
+    // Keep the address in step with the chosen route, so a reload or a shared link opens the same form.
+    const params = new URLSearchParams(window.location.search)
+    params.delete('transfer')
+    params.delete('tour')
+    params.set(kind, slug)
+    window.history.replaceState(null, '', `?${params}`)
+  }
+
   const [form, setForm] = useState({
     name: '',
     phone: '',
     email: '',
-    pickup: showPickupChoice
-      ? ''
-      : hasLockedAirportPickup(transfer)
-        ? SKOPJE_AIRPORT_PICKUP
-        : transfer?.from ?? '',
+    pickup: defaultPickup(transfer),
     dropoff: transfer?.to ?? '',
     destination: '',
     date: '',
@@ -206,6 +253,8 @@ export function ReserveForm({
     flight: '',
     notes: '',
   })
+  const [childAges, setChildAges] = useState<string[]>(childSeat ? [''] : [])
+  const childSeatSummary = describeChildSeats(childAges.join(','))
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -233,6 +282,7 @@ export function ReserveForm({
           ['Date', form.date],
           ['Time', form.time],
           ['Passengers', form.passengers],
+          ['Child seats', childSeatSummary],
           ['Pickup / hotel', form.pickup],
           ['Vehicle', vehicle],
           ['Notes', form.notes],
@@ -248,6 +298,7 @@ export function ReserveForm({
           ['Date', form.date],
           ['Time', form.time],
           ['Passengers', form.passengers],
+          ['Child seats', childSeatSummary],
           ['Pickup / hotel', form.pickup],
           ['Vehicle', vehicle],
           ['Notes', form.notes],
@@ -269,6 +320,7 @@ export function ReserveForm({
         ['Date', form.date],
         ['Time', form.time],
         ['Passengers', form.passengers],
+        ['Child seats', childSeatSummary],
         ['Pickup', form.pickup],
         ['Drop-off', form.dropoff],
         ['Flight', form.flight],
@@ -289,7 +341,7 @@ export function ReserveForm({
     if (saving) return
     setSubmitError('')
     try {
-      const details = validateBookingDetails({ ...form, dropoff: form.destination || form.dropoff })
+      const details = validateBookingDetails({ ...form, childSeats: childAges.join(','), dropoff: form.destination || form.dropoff })
       requestId.current ??= crypto.randomUUID()
       const id = requestId.current
       // Open the tab synchronously so mobile browsers don't treat it as a blocked popup.
@@ -297,7 +349,7 @@ export function ReserveForm({
       setSaving(true)
       const booking = await saveBooking({
         ...details, id, channel,
-        key: transferSlug ? `transfer:${transferSlug}` : customTransfer ? 'transfer:custom' : customTour ? 'tour:custom' : tour ? `tour:${tour}` : `car:${chosenCar}`,
+        key: routeKey || `car:${chosenCar}`,
         title: subject.title, car: chosenCar,
       })
       router.replace(`/bookings/${booking.id}`)
@@ -422,6 +474,14 @@ export function ReserveForm({
                         {vehicles[chosenCar].name}
                       </dd>
                     </div>
+                    {childAges.length > 0 && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Child seat</dt>
+                        <dd className="text-right font-medium text-foreground">
+                          {childAges.length} · free
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">Price from</dt>
                       <dd className="text-right font-semibold text-gold">€{subject.price}</dd>
@@ -488,41 +548,31 @@ export function ReserveForm({
                   )}
               </p>
 
+              {childSeat && childAges.length > 0 && (
+                <a
+                  href="#child-seat"
+                  className="mt-4 flex items-center gap-2.5 rounded-xl border border-gold/40 bg-gold/10 px-3.5 py-3 text-sm font-medium text-foreground transition hover:bg-gold/15"
+                >
+                  <Baby className="size-5 shrink-0 text-gold" aria-hidden="true" />
+                  <span>A free child seat is added to this booking. Choose your child&apos;s age below.</span>
+                </a>
+              )}
+
               {isVehicle && !car && !vehicleLocked ? (
                 <div className="mt-6">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     Choose your car
                   </p>
-                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                    {carOptions.map((slug) => {
-                      const v = vehicles[slug]
-                      const active = chosenCar === slug
-                      return (
-                        <button
-                          key={slug}
-                          type="button"
-                          onClick={() => setChosenCar(slug)}
-                          aria-pressed={active}
-                          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
-                            active
-                              ? 'border-gold bg-gold/10 ring-2 ring-gold/30'
-                              : 'border-border bg-background hover:border-gold/50'
-                          }`}
-                        >
-                          <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                            <Image src={vehicleImages[slug]} alt={v.name} fill className="object-cover" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-foreground">
-                              {v.name}
-                            </span>
-                            <span className="block truncate text-xs text-muted-foreground">{v.type}</span>
-                            <span className="mt-0.5 block text-xs text-muted-foreground">{v.seats}</span>
-                          </span>
-                          {active && <Check className="ml-auto size-5 shrink-0 text-gold" aria-hidden="true" />}
-                        </button>
-                      )
-                    })}
+                  <div className="mt-2 grid grid-cols-2 gap-3">
+                    {carOptions.map((slug) => (
+                      <CarOptionCard
+                        key={slug}
+                        {...vehicles[slug]}
+                        image={vehicleImages[slug]}
+                        active={chosenCar === slug}
+                        onSelect={() => setChosenCar(slug)}
+                      />
+                    ))}
                   </div>
                   <Button
                     type="button"
@@ -534,54 +584,22 @@ export function ReserveForm({
                 </div>
               ) : (
               <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+                {showRoutePicker && <RoutePicker value={routeKey} onChange={chooseRoute} />}
                 {canChooseCar && (
                   <div className="sm:col-span-2">
                     <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Choose your car
                     </span>
-                    <div
-                      className={`mt-2 grid gap-3 ${transfer ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
-                    >
-                      {carOptions.map((slug) => {
-                        const v = vehicles[slug]
-                        const active = chosenCar === slug
-                        return (
-                          <button
-                            key={slug}
-                            type="button"
-                            onClick={() => setChosenCar(slug)}
-                            aria-pressed={active}
-                            className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
-                              active
-                                ? 'border-gold bg-gold/10 ring-2 ring-gold/30'
-                                : 'border-border bg-background hover:border-gold/50'
-                            }`}
-                          >
-                            <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                              <Image
-                                src={vehicleImages[slug] || '/placeholder.svg'}
-                                alt={v.name}
-                                fill
-                                className="object-cover"
-                              />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-semibold text-foreground">
-                                {v.name}
-                              </span>
-                              <span className="block truncate text-xs text-muted-foreground">
-                                {v.type}
-                              </span>
-                              <span className="mt-0.5 block text-xs text-muted-foreground">
-                                {v.seats}
-                              </span>
-                            </span>
-                            {active && (
-                              <Check className="ml-auto size-5 shrink-0 text-gold" aria-hidden="true" />
-                            )}
-                          </button>
-                        )
-                      })}
+                    <div className="mt-2 grid grid-cols-2 gap-3">
+                      {carOptions.map((slug) => (
+                        <CarOptionCard
+                          key={slug}
+                          {...vehicles[slug]}
+                          image={vehicleImages[slug]}
+                          active={chosenCar === slug}
+                          onSelect={() => setChosenCar(slug)}
+                        />
+                      ))}
                     </div>
                   </div>
                 )}
@@ -681,6 +699,7 @@ export function ReserveForm({
                     />
                   </Field>
                 )}
+                <ChildSeatField ages={childAges} onChange={setChildAges} />
                 <div className="sm:col-span-2">
                   <Field label="Notes">
                     <textarea
@@ -692,8 +711,8 @@ export function ReserveForm({
                         isTour
                           ? 'Preferred language, dietary needs, anything else...'
                           : showPickupChoice && pickupPoint === 'city'
-                            ? 'Your hotel or address in Skopje, child seat, extra luggage...'
-                            : 'Child seat, extra luggage, anything else...'
+                            ? 'Your hotel or address in Skopje, extra luggage, pushchair...'
+                            : 'Extra luggage, pushchair, anything else...'
                       }
                     />
                   </Field>

@@ -24,6 +24,9 @@ export const metadata: Metadata = pageMetadata({
     'ride app Skopje',
     'taxi app Skopje',
     'Uber alternative Skopje',
+    'Skopje taxi app',
+    'Skopje taxi WhatsApp',
+    'Skopje taxi phone number',
   ],
 })
 
@@ -43,6 +46,14 @@ const questions = [
   {
     q: 'How do I get a taxi from Skopje Airport without Uber?',
     a: 'Send us your flight number, arrival time, passengers and destination on WhatsApp, Viber or by phone. We confirm your fixed price right away and track your flight, so your driver is waiting even if you land early or late.',
+  },
+  {
+    q: 'Is there a taxi app in Skopje?',
+    a: 'For short rides inside the city, the Wizi app lets you order a local taxi and pay by card. For the airport, other cities and day trips, message us on WhatsApp or Viber and we confirm a fixed price before you travel.',
+  },
+  {
+    q: 'Can I book a Skopje taxi on WhatsApp?',
+    a: `Yes. Message us on WhatsApp or Viber at ${site.phoneDisplay} with your date, time, passengers and destination. We reply with a fixed price per car, 24/7.`,
   },
   {
     q: 'Can I pay like I would with Uber?',
@@ -150,6 +161,53 @@ export default function UberSkopjePage() {
             </ol>
 
             <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">
+              Taxi apps that work in Skopje
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
+              With no Uber or Bolt, the app option for rides inside the city is a local one. Wizi lets you
+              order a city taxi and pay by card, which suits short rides across town on the meter. We are
+              not connected to Wizi or any other app.
+            </p>
+            <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
+              For the airport, another city or a border crossing, the price matters more than the app. Our{' '}
+              <Link
+                href="/guides/skopje-taxi-fares"
+                className="font-semibold text-foreground underline underline-offset-4"
+              >
+                guide to taxi fares in Skopje
+              </Link>{' '}
+              shows what a fair fare looks like.
+            </p>
+
+            <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">
+              Book a Skopje taxi on WhatsApp
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
+              Our WhatsApp, Viber and phone number is{' '}
+              <a href={site.phoneHref} className="font-semibold text-foreground underline underline-offset-4">
+                {site.phoneDisplay}
+              </a>
+              . Send your flight number or pickup time, the number of passengers and where you are going. We
+              answer 24/7 with a fixed price for the whole car.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                href={site.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              >
+                Open WhatsApp
+              </a>
+              <a
+                href={site.phoneHref}
+                className="inline-flex items-center rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-muted"
+              >
+                Call {site.phoneDisplay}
+              </a>
+            </div>
+
+            <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">
               Fixed taxi prices from Skopje Airport
             </h2>
             <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
@@ -170,8 +228,12 @@ export default function UberSkopjePage() {
             </ul>
             <p className="mt-4 text-sm text-muted-foreground">
               Going somewhere else?{' '}
+              <Link href="/prices" className="font-semibold text-foreground underline underline-offset-4">
+                See the full price list
+              </Link>
+              ,{' '}
               <Link href="/transfers" className="font-semibold text-foreground underline underline-offset-4">
-                See all transfers
+                all transfers
               </Link>{' '}
               or{' '}
               <Link href="/tours" className="font-semibold text-foreground underline underline-offset-4">

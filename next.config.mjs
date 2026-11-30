@@ -12,6 +12,7 @@ const nextConfig = {
       { source: '/tours/autumn-mavrovo', destination: '/tours', permanent: true },
       { source: '/tours/autumn-kratovo-kuklica', destination: '/tours', permanent: true },
       { source: '/winter-transfers', destination: '/ski-transfers', permanent: true },
+      { source: '/guides/skopje-taxi-scams', destination: '/guides/skopje-taxi-fares', permanent: true },
     ]
   },
   async headers() {

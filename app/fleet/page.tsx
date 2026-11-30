@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import { pageMetadata } from '@/lib/seo'
+import { breadcrumbList, pageMetadata } from '@/lib/seo'
 import { SiteHeader } from '@/components/site-header'
 import { Fleet } from '@/components/fleet'
 import { Comfort } from '@/components/comfort'
 import { BookingCta } from '@/components/booking-cta'
 import { SiteFooter } from '@/components/site-footer'
+import { JsonLd } from '@/components/json-ld'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Our Fleet – Sedans, SUVs & Vans | Skopje Airport Taxi',
@@ -13,9 +14,15 @@ export const metadata: Metadata = pageMetadata({
   path: '/fleet',
 })
 
+const structuredData = {
+  '@context': 'https://schema.org',
+  ...breadcrumbList({ name: 'Fleet', path: '/fleet' }),
+}
+
 export default function FleetPage() {
   return (
     <>
+      <JsonLd data={structuredData} />
       <SiteHeader />
       <main>
         <Fleet headingLevel="h1" />

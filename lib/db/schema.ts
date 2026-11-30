@@ -17,6 +17,7 @@ export const bookings = pgTable('bookings', {
   passengers: integer('passengers').notNull(),
   flight: text('flight').notNull().default(''),
   notes: text('notes').notNull().default(''),
+  childSeats: text('child_seats').notNull().default(''),
   status: text('status').notNull().default('requested'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

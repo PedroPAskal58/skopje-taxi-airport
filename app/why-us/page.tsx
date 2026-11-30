@@ -15,13 +15,13 @@ import { SiteFooter } from '@/components/site-footer'
 export const metadata: Metadata = pageMetadata({
   title: 'Why Us – Private Transfer vs Local Taxi or Bus in Skopje',
   description:
-    'Private transfer vs a local Skopje taxi or the airport bus: real fares, where visitors get overcharged, and what a fixed-price ride with us includes.',
+    'Private transfer vs a local Skopje taxi or the airport bus: real fares, what a ride should cost, and what a fixed-price ride with us includes.',
   path: '/why-us',
   keywords: [
     'Skopje taxi prices',
     'local taxi Skopje',
     'Skopje airport taxi price',
-    'taxi scams Skopje',
+    'taxi fares Skopje',
     'is taxi expensive in Skopje',
     'private transfer vs taxi Skopje',
     'Skopje airport bus',

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { taxiWins } from '@/lib/why-us'
 
 export function TaxiFairNote() {
@@ -13,6 +14,11 @@ export function TaxiFairNote() {
         </h2>
         <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
           We would sooner you trust this page than agree with all of it. In these cases you do not need us.
+          If you do take a local taxi, our guide to{' '}
+          <Link href="/guides/skopje-taxi-fares" className="font-semibold text-foreground underline underline-offset-4">
+            taxi fares in Skopje
+          </Link>{' '}
+          shows what a fair fare looks like.
         </p>
 
         <ul className="mt-8 flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">

@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { Users, Briefcase, Snowflake, Check, Clock } from 'lucide-react'
 import { BookButton, WaitlistButton } from '@/components/book-button'
 
@@ -192,6 +193,15 @@ export function Fleet({ headingLevel: Heading = 'h2' }: { headingLevel?: 'h1' | 
               ))}
             </ul>
           </div>
+          <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
+            Travelling with children? Child and baby seats are free.{' '}
+            <Link
+              href="/skopje-airport-taxi-child-seat"
+              className="font-semibold text-foreground underline underline-offset-4 transition hover:text-gold"
+            >
+              How to book a taxi with a child seat
+            </Link>
+          </p>
         </div>
       </div>
     </section>

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import { pageMetadata } from '@/lib/seo'
+import { breadcrumbList, pageMetadata } from '@/lib/seo'
 import { SiteHeader } from '@/components/site-header'
 import { RouteExplorer } from '@/components/route-explorer'
 import { SiteFooter } from '@/components/site-footer'
+import { JsonLd } from '@/components/json-ld'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Transfer Routes from Skopje – Ohrid, Tirana, Sofia & More',
@@ -11,9 +12,15 @@ export const metadata: Metadata = pageMetadata({
   path: '/routes',
 })
 
+const structuredData = {
+  '@context': 'https://schema.org',
+  ...breadcrumbList({ name: 'Routes', path: '/routes' }),
+}
+
 export default function RoutesPage() {
   return (
     <>
+      <JsonLd data={structuredData} />
       <SiteHeader />
       <main>
         <RouteExplorer headingLevel="h1" />

@@ -15,6 +15,7 @@ import { BookingWhatsAppCard } from '@/components/booking-whatsapp-card'
 import { BookingCancelContactCard } from '@/components/booking-cancel-contact-card'
 import { Button } from '@/components/ui/button'
 import { vehicles } from '@/lib/site'
+import { describeChildSeats } from '@/lib/child-seats'
 
 export function BookingDetails({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useBookings()
@@ -87,7 +88,7 @@ function BookingRecordDetails({ booking }: { booking: BookingRecord }) {
     <section aria-labelledby="details-title" className="rounded-2xl border border-border bg-card">
       <h2 id="details-title" className="border-b border-border px-4 py-3.5 text-base font-semibold sm:px-6 sm:py-4 sm:text-lg">Booking details</h2>
       <dl className="divide-y divide-border">{([
-        ['Passenger', booking.name], ['WhatsApp', booking.phone], ['Email', booking.email || 'Not supplied'], [rules.pickupLabel, booking.pickup], rules.showDropoff && [rules.dropoffLabel, booking.dropoff || 'As arranged'], ['When', `${formatPickupDate(booking.date, booking.time)}`], ['Passengers', booking.passengers], ['Vehicle', vehicles[booking.car as keyof typeof vehicles]?.name ?? booking.car], rules.showFlight && ['Flight', booking.flight || '—'], ['Notes', booking.notes || '—'],
+        ['Passenger', booking.name], ['WhatsApp', booking.phone], ['Email', booking.email || 'Not supplied'], [rules.pickupLabel, booking.pickup], rules.showDropoff && [rules.dropoffLabel, booking.dropoff || 'As arranged'], ['When', `${formatPickupDate(booking.date, booking.time)}`], ['Passengers', booking.passengers], !!booking.childSeats && ['Child seats', describeChildSeats(booking.childSeats)], ['Vehicle', vehicles[booking.car as keyof typeof vehicles]?.name ?? booking.car], rules.showFlight && ['Flight', booking.flight || '—'], ['Notes', booking.notes || '—'],
       ].filter(Boolean) as [string, string][]).map(([label, value]) => <div key={label} className="flex items-start justify-between gap-4 px-4 py-3 sm:px-6"><dt className="shrink-0 text-sm text-muted-foreground">{label}</dt><dd className="min-w-0 break-words text-right text-sm font-medium leading-relaxed">{value}</dd></div>)}</dl>
     </section>
     {editable && <p className="text-sm leading-relaxed text-muted-foreground">Need to change something? Tap &ldquo;Request a change&rdquo;, choose what to change and send it to us on WhatsApp. We&apos;ll update your booking here once it&apos;s confirmed.</p>}

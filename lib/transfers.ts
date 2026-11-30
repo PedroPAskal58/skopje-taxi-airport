@@ -40,7 +40,7 @@ export const transfers: Transfer[] = [
       'Land, walk out and find your driver holding a sign with your name. We watch your flight, so an early or late landing never costs you extra.',
     about: [
       'The first half hour after a flight should be the easiest part of your trip. Instead of queueing for a taxi or bargaining over the fare, you walk into the arrivals hall and your driver is already there, sign in hand, ready to help with your bags.',
-      'Skopje International Airport sits about 21 km east of the centre. The ride takes most of our guests 20 to 30 minutes along the highway, straight to the door of your hotel, apartment or any address in the city. Heading back to fly out? We pick you up at your door and time it around your departure.',
+      'Skopje International Airport sits about 21 km east of the centre. The ride takes most of our guests 20 to 30 minutes along the highway, straight to the door of your hotel, apartment or any address in the city. That includes the Skopje Marriott and the other hotels around Macedonia Square, the Holiday Inn, the Old Bazaar and the Central Bus Station. Heading back to fly out? We pick you up at your door and time it around your departure.',
     ],
     highlights: [
       'Personal name-sign greeting inside the arrivals hall',

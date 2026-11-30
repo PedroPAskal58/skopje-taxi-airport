@@ -87,7 +87,7 @@ export const comparisonRows = [
   {
     label: 'The car',
     taxi: 'Whichever car is next in line.',
-    us: 'An air-conditioned 2018 Ford Mondeo, 2017 Kia Sportage or passenger van, chosen for your group and luggage.',
+    us: 'An air-conditioned 2018 Ford Mondeo or 2017 Kia Sportage, chosen for your group and luggage.',
   },
   {
     label: 'Child seat',
@@ -117,7 +117,7 @@ export const costReasons: TaxiReason[] = [
   {
     icon: ReceiptText,
     title: 'Charges that appear at the end',
-    text: 'A fee for luggage is a known trick from unofficial drivers, raised after your bags are already in the boot. It is not on any tariff.',
+    text: 'Unofficial drivers sometimes add a fee for luggage after your bags are already in the boot. It is not on any tariff.',
   },
   {
     icon: Banknote,
@@ -262,7 +262,7 @@ export const whyUsFaqs = [
     a: `To the city centre our price is €${airportPrice} per car, about €${airportDifference} more than the official rank. For that, your driver waits in arrivals with a name sign, tracks your flight and is paid in euros, pounds or dollars. On longer routes the price is fixed and listed before you book.`,
   },
   {
-    q: 'How do I avoid being overcharged by a local taxi in Skopje?',
+    q: 'How do I make sure I pay the normal fare in a local taxi in Skopje?',
     a: 'Use the official rank outside the terminal or a licensed city taxi with a visible meter, agree that the meter will run, and ignore drivers who approach you inside the airport or the bus station. Or book ahead, so the price is settled before you land.',
   },
   {

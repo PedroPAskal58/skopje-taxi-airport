@@ -1,5 +1,6 @@
 import type { bookings } from '@/lib/db/schema'
 import { site } from '@/lib/site'
+import { describeChildSeats } from '@/lib/child-seats'
 
 type Booking = typeof bookings.$inferSelect
 
@@ -19,6 +20,7 @@ export async function notifyNewBooking(b: Booking) {
     b.dropoff ? `To: ${b.dropoff}` : '',
     `Date: ${b.date} at ${b.time}`,
     `Passengers: ${b.passengers}`,
+    b.childSeats ? `CHILD SEATS: ${describeChildSeats(b.childSeats)}` : '',
     b.flight ? `Flight: ${b.flight}` : '',
     b.notes ? `Notes: ${b.notes}` : '',
     b.channel === 'whatsapp' ? 'Channel: WhatsApp' : '',

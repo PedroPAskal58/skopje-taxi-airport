@@ -3,7 +3,7 @@ import { MessageCircle, Phone, Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { site } from '@/lib/site'
 
-export function BookingCta() {
+export function BookingCta({ phone = true }: { phone?: boolean }) {
   return (
     <section className="bg-background">
       <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
@@ -23,17 +23,19 @@ export function BookingCta() {
                   Book Now
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-white/30 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
-              >
-                <a href={site.phoneHref}>
-                  <Phone className="size-5" aria-hidden="true" />
-                  Call us
-                </a>
-              </Button>
+              {phone && (
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="border-white/30 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
+                >
+                  <a href={site.phoneHref}>
+                    <Phone className="size-5" aria-hidden="true" />
+                    Call us
+                  </a>
+                </Button>
+              )}
             </div>
             <a
               href={`mailto:${site.email}`}

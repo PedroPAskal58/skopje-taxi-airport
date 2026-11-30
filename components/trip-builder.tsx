@@ -2,12 +2,14 @@
 
 import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Check, MessageCircle, Phone, Plus, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Baby, Check, MessageCircle, Phone, Plus, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BookingPhoneField } from '@/components/booking-phone-field'
 import { TripCarPicker } from '@/components/trip-car-picker'
 import { TripRideCard } from '@/components/trip-ride-card'
 import { validateBookingDetails } from '@/lib/booking-validation'
+import { ChildSeatField } from '@/components/child-seat-field'
+import { describeChildSeats } from '@/lib/child-seats'
 import { saveBooking, trackWhatsAppOpened } from '@/lib/booking-memory'
 import { site, vehicles, type VehicleSlug } from '@/lib/site'
 import { buildCustomerMessage } from '@/lib/whatsapp-message'
@@ -18,12 +20,13 @@ const inputCls =
 
 const STEPS = ['Choose your car', 'Build your trip', 'Your details']
 
-export function TripBuilder() {
+export function TripBuilder({ childSeat = false }: { childSeat?: boolean }) {
   const [step, setStep] = useState(0)
   const [car, setCar] = useState<VehicleSlug | null>(null)
   const [rides, setRides] = useState<TripRide[]>(() => [newRide()])
   const [showProblems, setShowProblems] = useState(false)
   const [form, setForm] = useState({ name: '', phone: '', email: '', passengers: '', notes: '' })
+  const [childAges, setChildAges] = useState<string[]>(childSeat ? [''] : [])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [savedId, setSavedId] = useState('')
@@ -52,6 +55,7 @@ export function TripBuilder() {
     intro: `I'd like to plan a custom trip with ${rides.length} ${rides.length === 1 ? 'ride' : 'rides'}:\n\n${itinerary}`,
     details: [
       ['Passengers', form.passengers],
+      ['Child seats', describeChildSeats(childAges.join(','))],
       ['Vehicle', vehicle ? `${vehicle.name} (${vehicle.type})` : ''],
       ['Notes', form.notes],
     ],
@@ -83,6 +87,7 @@ export function TripBuilder() {
         dropoff: last.kind === 'transfer' ? last.to : last.from,
         flight: '',
         notes,
+        childSeats: childAges.join(','),
       })
       setSaving(true)
       requestId.current ??= crypto.randomUUID()
@@ -115,6 +120,16 @@ export function TripBuilder() {
           Pick your car, then add every ride you need: airport pickups, city-to-city transfers, day tours or a driver by the hour, across as many days as you like. We reply with one fixed price for the whole trip. No prepayment, no card.
         </p>
       </header>
+
+      {childSeat && childAges.length > 0 && !savedId && (
+        <p className="mt-6 flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-sm leading-relaxed text-foreground">
+          <Baby className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
+          <span>
+            <span className="font-semibold">A free child seat is added to your trip.</span> Choose your car and
+            your rides, then tell us your child&apos;s age in the last step.
+          </span>
+        </p>
+      )}
 
       <nav aria-label="Trip progress" className="mt-8">
         <ol className="grid grid-cols-3 gap-2">
@@ -281,9 +296,10 @@ export function TripBuilder() {
                         ))}
                       </select>
                     </Field>
+                    <ChildSeatField ages={childAges} onChange={setChildAges} />
                     <div className="sm:col-span-2">
                       <Field id="trip-notes" label="Anything else? (optional)" optional>
-                        <textarea id="trip-notes" rows={3} maxLength={600} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Child seat, flight numbers, extra luggage, language..." className={`${inputCls} resize-y`} />
+                        <textarea id="trip-notes" rows={3} maxLength={600} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Flight numbers, extra luggage, pushchair, language..." className={`${inputCls} resize-y`} />
                       </Field>
                     </div>
                     <div className="flex flex-col gap-3 sm:col-span-2">

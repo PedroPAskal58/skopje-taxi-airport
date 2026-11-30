@@ -1,5 +1,6 @@
 import { site } from '@/lib/site'
 import type { BookingRecord } from '@/lib/booking-validation'
+import { describeChildSeats } from '@/lib/child-seats'
 
 type Detail = [label: string, value: string | undefined | null]
 
@@ -141,6 +142,7 @@ export function buildSavedBookingText(booking: BookingRecord) {
       ['Date', booking.date],
       ['Time', booking.time],
       ['Passengers', booking.passengers],
+      ['Child seats', describeChildSeats(booking.childSeats)],
       ['Pickup', booking.pickup],
       ['Drop-off', booking.dropoff],
       ['Flight', booking.flight],

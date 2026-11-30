@@ -11,12 +11,18 @@ export const metadata: Metadata = pageMetadata({
   path: '/build-trip',
 })
 
-export default function BuildTripPage() {
+export default async function BuildTripPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ childSeat?: string }>
+}) {
+  const { childSeat } = await searchParams
+
   return (
     <>
       <SiteHeader />
       <main>
-        <TripBuilder />
+        <TripBuilder childSeat={childSeat === '1'} />
       </main>
       <SiteFooter />
     </>

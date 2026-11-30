@@ -776,9 +776,256 @@ const topicalGuides: Guide[] = [
   },
 ]
 
+export const PRACTICAL_CATEGORY = 'Practical guide'
+
+const airportTransfer = getTransfer('skopje-airport-city')
+const airportPrice = airportTransfer?.price ?? 25
+
+const airportCta: Guide['cta'] = {
+  href: '/reserve?transfer=skopje-airport-city',
+  label: 'Book an airport transfer',
+  price: airportPrice,
+  priceNote: 'per car, airport to city',
+  secondary: { href: '/prices', label: 'See all prices' },
+}
+
+const practicalGuides: Guide[] = [
+  {
+    slug: 'skopje-airport-bus',
+    category: PRACTICAL_CATEGORY,
+    title: 'Skopje Airport bus: fare, stops and timetable',
+    metaTitle: 'Skopje Airport Bus: Timetable, Stops, Fare and Tickets',
+    description:
+      'The Skopje Airport bus costs 199 denars, about €3, and stops at the Holiday Inn and the Central Bus Station. Departures, tickets and when a car is better.',
+    lede: 'The airport bus is the cheapest way into Skopje. Here is what it costs, where it stops, how often it runs and how to tell whether it fits your flight.',
+    image: '/images/transfer-airport.webp',
+    alt: 'Black Ford Mondeo waiting outside the departures entrance of Skopje International Airport at dusk',
+    keywords: [
+      'Skopje airport bus',
+      'Skopje airport bus timetable',
+      'Skopje airport bus schedule',
+      'Skopje airport bus stop',
+      'Skopje airport shuttle bus price',
+      'Skopje airport bus to city center',
+      'Skopje airport to bus station',
+      'Skopje to airport bus',
+    ],
+    facts: [
+      { label: 'Fare', value: '199 MKD, about €3' },
+      { label: 'Stops', value: '3 in the centre' },
+      { label: 'Departures', value: '7 to 9 a day' },
+    ],
+    summaryTitle: 'In short',
+    summary: [
+      'One way costs 199 denars, about €3 per person.',
+      'The bus stops at the Holiday Inn, the Central Bus Station and Blvd. Aleksandar Makedonski.',
+      'It runs seven to nine times a day, on a timetable set around scheduled flights.',
+      'It is the only public transport from the terminal. There is no train and no city bus.',
+    ],
+    sections: [
+      {
+        heading: 'How much is the Skopje Airport bus?',
+        paragraphs: [
+          'A one-way ticket costs 199 denars, about €3 per person. The price is per seat, so a couple pays about €6 and a family of four about €12.',
+          'The bus is run by Erak Transporter, the official shuttle between Skopje Airport and the city.',
+        ],
+      },
+      {
+        heading: 'Where to buy a ticket',
+        paragraphs: [
+          'Tickets are sold at the counter in the airport from 08:00 to 20:00. At night you buy the ticket on the bus. You can pay in denars or by card.',
+        ],
+      },
+      {
+        heading: 'Where does the airport bus stop?',
+        paragraphs: [
+          'There are three stops in the city: the Holiday Inn, the Central Bus Station and Blvd. Aleksandar Makedonski.',
+          'The Central Bus Station is next to the railway station, and it is where intercity coaches to Ohrid and other towns leave from. The bus takes you to a stop, not to your address, so most visitors still have a walk with their bags or a short city taxi ride at the end.',
+        ],
+      },
+      {
+        heading: 'Skopje Airport bus timetable',
+        paragraphs: [
+          'In winter 2026/27 there are seven to nine departures a day, set around scheduled flights. Daytime buses run two to four hours apart, and nothing leaves the airport between 19:30 and midnight.',
+          'The timetable changes with the flight schedule, so check the departures for your day on the Erak Transporter website before you rely on a connection, and again if your flight is delayed.',
+        ],
+      },
+      {
+        heading: 'From the city back to the airport',
+        paragraphs: [
+          'The shuttle also runs from the city to the airport. Check the timetable and the departure stop for your day with Erak Transporter, and leave enough time to check in.',
+        ],
+      },
+      {
+        heading: 'When the bus is the right choice',
+        paragraphs: [
+          'Travelling alone with a small bag, staying near the Holiday Inn or the Central Bus Station, and landing shortly before a departure? Take the bus. Nothing with four wheels beats 199 denars.',
+        ],
+      },
+      {
+        heading: 'When a car is the better choice',
+        paragraphs: [
+          `With a family, heavy luggage, a late landing or an address away from the three stops, a car that waits for you and drives to the door is usually worth the difference. A private transfer costs €${airportPrice} for the whole car, up to 4 passengers, and your driver meets you in the arrivals hall whenever you land.`,
+          `The official taxi rank outside the terminal charges a fixed 1,500 denars, about €25, to the city centre. There is no Uber or Bolt in Skopje.`,
+        ],
+        link: { href: '/why-us', label: 'Compare the bus, a local taxi and a private transfer' },
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is there a bus from Skopje Airport to the city centre?',
+        a: 'Yes. Erak Transporter runs the official airport shuttle for 199 denars one way, about €3. It stops at the Holiday Inn, the Central Bus Station and Blvd. Aleksandar Makedonski.',
+      },
+      {
+        q: 'How often does the Skopje Airport bus run?',
+        a: 'Seven to nine times a day in winter 2026/27, on a timetable set around scheduled flights. Check the departures for the day you travel.',
+      },
+      {
+        q: 'Does the airport bus run at night?',
+        a: 'There are night departures linked to flights, with tickets sold on the bus. Nothing leaves the airport between 19:30 and midnight, so check the timetable if you land in the evening.',
+      },
+      {
+        q: 'Can I pay for the airport bus by card or in euros?',
+        a: 'You can pay in denars or by card. For a ride you can pay for in euros, a private transfer with us is paid in cash in euros, British pounds or US dollars.',
+      },
+      {
+        q: 'How do I get from Skopje Airport to the bus station?',
+        a: `The airport bus stops at the Central Bus Station. A private transfer to the bus station costs €${airportPrice} per car, the same as to any address in the city.`,
+      },
+      {
+        q: 'Should I take the airport bus or book a private transfer?',
+        a: `Alone, with a small bag and a hotel near one of the stops, take the bus. With a family, heavy luggage, a late landing or an address away from the centre, a car is usually worth the difference. Our price is €${airportPrice} per car, not per person.`,
+      },
+    ],
+    cta: airportCta,
+  },
+  {
+    slug: 'skopje-taxi-fares',
+    category: PRACTICAL_CATEGORY,
+    title: 'Are taxis in Skopje safe? Fares and tips for visitors',
+    metaTitle: 'Are Taxis in Skopje Safe? Fares and Tips for Visitors',
+    description:
+      'What a taxi in Skopje should cost, where visitors sometimes pay more than the usual fare at the airport and the bus station, and how to avoid it.',
+    lede: 'A licensed taxi on the meter is a cheap and ordinary way to cross Skopje. This guide covers where visitors pay too much, what a fair fare looks like and how to stay on the right side of it.',
+    image: '/images/transfer-skopje.webp',
+    alt: 'Stone Bridge over the Vardar river in Skopje with the fortress behind',
+    keywords: [
+      'are taxis safe in Skopje',
+      'Skopje taxi fare',
+      'Skopje airport taxi fare',
+      'Skopje taxi prices',
+      'Skopje taxi meter',
+      'Skopje taxi tips for visitors',
+      'Skopje airport taxi reviews',
+    ],
+    facts: [
+      { label: 'Airport rank', value: '1,500 MKD fixed' },
+      { label: 'City meter', value: 'From 50 MKD' },
+      { label: 'Uber or Bolt', value: 'Not available' },
+    ],
+    summaryTitle: 'In short',
+    summary: [
+      'Use the official rank outside the terminal or a licensed taxi with a roof sign and a visible meter.',
+      'Ignore drivers who approach you inside the airport or outside the bus station.',
+      'The official airport taxi to the city centre is a fixed 1,500 denars, about €25.',
+      'In the city, make sure the meter is running. A 5 km ride comes to roughly €4.',
+    ],
+    sections: [
+      {
+        heading: 'Are taxis in Skopje safe?',
+        paragraphs: [
+          'A licensed city taxi has a roof sign and has to run its meter. Used that way, taxis in Skopje are cheap: the meter starts at 50 to 60 denars and adds 30 to 35 denars per km.',
+          'Where visitors lose money is the fare, usually in the first hour after they arrive. The cases below are the ones to know about. None of them needs more than a little preparation to avoid.',
+        ],
+      },
+      {
+        heading: 'What a taxi in Skopje should cost',
+        paragraphs: [
+          'From the airport, the official taxi rank outside the terminal charges a fixed 1,500 denars, about €25, to the city centre.',
+          'Inside the city, a 5 km ride across town on the meter comes to roughly €4. Waiting is charged at 420 denars an hour, so traffic, an ATM stop or a hard-to-find address all add to the fare.',
+        ],
+        link: { href: '/prices', label: 'See our fixed price list' },
+      },
+      {
+        heading: 'The driver who finds you first',
+        paragraphs: [
+          'Drivers who approach you in the arrivals hall or outside the bus station are not the official rank. They set their own fare, and it is rarely the published one. Walk past them to the rank outside the terminal.',
+        ],
+      },
+      {
+        heading: 'No meter, no ceiling',
+        paragraphs: [
+          'When a driver names a flat price for a ride in the city and leaves the meter off, you have nothing to check it against. Ask for the meter before you get in, and take the next car if the answer is no.',
+        ],
+      },
+      {
+        heading: 'A luggage fee at the end',
+        paragraphs: [
+          'Unofficial drivers sometimes add a fee for luggage after your bags are already in the boot. It is not on any tariff.',
+        ],
+      },
+      {
+        heading: 'Paying in euros at the driver’s rate',
+        paragraphs: [
+          'Street taxis work in cash denars and few take cards. If you only have euros, the driver decides the exchange rate. Take some denars from an ATM for city rides, or use the Wizi app, which lets you pay by card.',
+        ],
+      },
+      {
+        heading: 'Long trips agreed at the kerb',
+        paragraphs: [
+          'Rides to Ohrid, Pristina or Thessaloniki are priced by quote, not by meter. Agreeing that at the kerb, tired and holding luggage, is a weak position to bargain from. Compare the quote with a price published in advance before you say yes.',
+        ],
+      },
+      {
+        heading: 'How to pay the normal fare',
+        paragraphs: [
+          'At the airport, use the official rank outside the terminal. In the city, use a licensed taxi with a roof sign and a visible meter, and agree that the meter will run. Carry denars for short rides.',
+          'Or book ahead, so the price is settled before you land. That is what we do: the price is confirmed in writing, your driver waits in arrivals with your name on a sign, and you pay in euros, pounds or dollars at the end of the ride.',
+        ],
+        link: { href: '/why-us', label: 'How a private transfer compares with a local taxi' },
+      },
+      {
+        heading: 'When a local taxi is the right choice',
+        paragraphs: [
+          'For short rides inside Skopje, a licensed taxi on the meter costs a few euros and you do not need us. Travelling alone and light from the airport, the bus costs 199 denars, about €3.',
+        ],
+        link: { href: '/guides/skopje-airport-bus', label: 'Read the Skopje Airport bus guide' },
+      },
+    ],
+    faqs: [
+      {
+        q: 'Are taxis safe in Skopje?',
+        a: 'Licensed taxis with a roof sign and a running meter are a cheap way to get around the city. Visitors sometimes pay more than the usual fare with drivers who approach them at the airport or the bus station and name their own price.',
+      },
+      {
+        q: 'How do I make sure I pay the normal taxi fare in Skopje?',
+        a: 'Use the official rank outside the terminal or a licensed city taxi with a visible meter, agree that the meter will run, and ignore drivers who approach you inside the airport or the bus station. Or book ahead, so the price is settled before you land.',
+      },
+      {
+        q: 'How much should a taxi from Skopje Airport to the city cost?',
+        a: `The official airport taxi charges a fixed 1,500 denars, about €25, to the city centre. Our pre-booked price is €${airportPrice} per car to any address in Skopje.`,
+      },
+      {
+        q: 'Do Skopje taxis use a meter?',
+        a: 'A licensed city taxi has to run its meter. The meter starts at 50 to 60 denars and adds 30 to 35 denars per km, so a 5 km ride comes to roughly €4.',
+      },
+      {
+        q: 'Is there Uber or Bolt in Skopje?',
+        a: 'No. Uber and Bolt do not operate in Skopje or anywhere in North Macedonia.',
+      },
+      {
+        q: 'Can I pay a taxi in Skopje by card or in euros?',
+        a: 'Most street taxis take cash in denars only, and some accept euros at their own rate. We take cash in euros, pounds or dollars, or crypto. We do not take cards.',
+      },
+    ],
+    cta: airportCta,
+  },
+]
+
 export const guides: Guide[] = [
   ...routeExtras.flatMap((extras) => routeGuide(extras) ?? []),
   ...topicalGuides,
+  ...practicalGuides,
 ]
 
 export function getGuide(slug: string) {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { pageMetadata } from '@/lib/seo'
+import { breadcrumbList, pageMetadata } from '@/lib/seo'
 import { MapPin } from 'lucide-react'
+import { JsonLd } from '@/components/json-ld'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { ContactMethods } from '@/components/contact-methods'
@@ -13,9 +14,15 @@ export const metadata: Metadata = pageMetadata({
   path: '/contact',
 })
 
+const structuredData = {
+  '@context': 'https://schema.org',
+  ...breadcrumbList({ name: 'Contact', path: '/contact' }),
+}
+
 export default function ContactPage() {
   return (
     <>
+      <JsonLd data={structuredData} />
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-6 py-12 md:py-20">
         <header className="max-w-2xl">

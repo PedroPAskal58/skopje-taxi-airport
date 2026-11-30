@@ -85,7 +85,12 @@ export function BusSection() {
           <Link href="/uber-skopje" className="font-semibold text-foreground underline underline-offset-4">
             Uber and Bolt do not operate in North Macedonia
           </Link>
-          . If you would rather drive yourself, the car rental desks are inside the terminal.
+          . If you would rather drive yourself, the car rental desks are inside the terminal. For the
+          stops, tickets and departures in one place, read the{' '}
+          <Link href="/guides/skopje-airport-bus" className="font-semibold text-foreground underline underline-offset-4">
+            Skopje Airport bus guide
+          </Link>
+          .
         </p>
       </div>
     </section>

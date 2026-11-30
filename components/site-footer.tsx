@@ -4,7 +4,7 @@ import { site, footerNav } from '@/lib/site'
 import { SocialLinks } from '@/components/social-links'
 import { SnowBuildup } from '@/components/snow-buildup'
 
-export function SiteFooter() {
+export function SiteFooter({ phone = true }: { phone?: boolean }) {
   return (
     <footer className="relative bg-primary text-primary-foreground">
       <SnowBuildup className="snow-buildup-edge" />
@@ -52,11 +52,13 @@ export function SiteFooter() {
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wide text-gold">Contact & Booking</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li>
-              <a href={site.phoneHref} className="inline-flex items-center gap-2 text-primary-foreground/75 transition hover:text-primary-foreground">
-                <Phone className="size-4" aria-hidden="true" /> {site.phoneDisplay}
-              </a>
-            </li>
+            {phone && (
+              <li>
+                <a href={site.phoneHref} className="inline-flex items-center gap-2 text-primary-foreground/75 transition hover:text-primary-foreground">
+                  <Phone className="size-4" aria-hidden="true" /> {site.phoneDisplay}
+                </a>
+              </li>
+            )}
             <li>
               <a href={site.whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-primary-foreground/75 transition hover:text-primary-foreground">
                 <MessageCircle className="size-4" aria-hidden="true" /> WhatsApp / Viber
