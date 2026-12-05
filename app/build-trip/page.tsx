@@ -5,7 +5,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { TripBuilder } from '@/components/trip-builder'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Build Your Trip – Transfers & Tours Quote | Skopje Airport Taxi',
+  title: 'Build Your Trip | Skopje Transfers & Day Tours, One Quote',
   description:
     'Combine airport pickups, transfers, day tours and a driver by the hour into one trip and get a single fixed price. Free quote, no prepayment.',
   path: '/build-trip',

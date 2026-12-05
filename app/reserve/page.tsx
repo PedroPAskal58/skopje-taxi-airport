@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 export default async function ReservePage({
   searchParams,
 }: {
-  searchParams: Promise<{ car?: string; tour?: string; transfer?: string; childSeat?: string }>
+  searchParams: Promise<{ car?: string; tour?: string; transfer?: string; childSeat?: string; pickup?: string }>
 }) {
-  const { car, tour, transfer, childSeat } = await searchParams
+  const { car, tour, transfer, childSeat, pickup } = await searchParams
   const withChildSeat = childSeat === '1'
 
   if (transfer === 'custom') {
@@ -42,7 +42,7 @@ export default async function ReservePage({
       <>
         <SiteHeader />
         <main>
-          <ReserveForm key={`transfer:${transfer}`} transfer={transfer} car={carSlug} childSeat={withChildSeat} />
+          <ReserveForm key={`transfer:${transfer}`} transfer={transfer} car={carSlug} childSeat={withChildSeat} airportPickup={pickup === 'airport'} />
         </main>
         <SiteFooter />
       </>

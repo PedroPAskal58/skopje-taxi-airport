@@ -1,4 +1,5 @@
 import { skiTransfers } from '@/lib/ski-transfers'
+import { returnCopy, templatedReturnCopy } from '@/lib/return-copy'
 
 export type RouteStep = {
   title: string
@@ -22,14 +23,22 @@ export type Transfer = {
   journey: RouteStep[]
   important: string
   goodToKnow: string[]
+  seoTitle?: string
+  heading?: string
+  faqs?: { q: string; a: string }[]
+  /** Slug of the forward route this one mirrors. Set only on rides back to Skopje. */
+  returnOf?: string
+  /** Return route built from generic text. Bookable, but kept out of search results. */
+  templated?: boolean
 }
 
+/** Forward routes only. Every one of them also runs back; see `returnTransfers`. */
 export const transfers: Transfer[] = [
   {
     slug: 'skopje-airport-city',
-    route: 'Skopje Airport – Skopje City',
+    route: 'Skopje Airport – Skopje',
     from: 'Skopje Airport',
-    to: 'Skopje City',
+    to: 'Skopje',
     price: 25,
     distance: '21 km',
     duration: '20–30 min',
@@ -40,7 +49,7 @@ export const transfers: Transfer[] = [
       'Land, walk out and find your driver holding a sign with your name. We watch your flight, so an early or late landing never costs you extra.',
     about: [
       'The first half hour after a flight should be the easiest part of your trip. Instead of queueing for a taxi or bargaining over the fare, you walk into the arrivals hall and your driver is already there, sign in hand, ready to help with your bags.',
-      'Skopje International Airport sits about 21 km east of the centre. The ride takes most of our guests 20 to 30 minutes along the highway, straight to the door of your hotel, apartment or any address in the city. That includes the Skopje Marriott and the other hotels around Macedonia Square, the Holiday Inn, the Old Bazaar and the Central Bus Station. Heading back to fly out? We pick you up at your door and time it around your departure.',
+      'Skopje International Airport sits about 21 km east of Skopje. The ride takes most of our guests 20 to 30 minutes along the highway, straight to the door of your hotel, apartment or any address in the city. That includes the Skopje Marriott and the other hotels around Macedonia Square, the Holiday Inn, the Old Bazaar and the Central Bus Station. Heading back to fly out? We pick you up at your door and time it around your departure.',
     ],
     highlights: [
       'Personal name-sign greeting inside the arrivals hall',
@@ -60,6 +69,18 @@ export const transfers: Transfer[] = [
       'Send us your flight number when booking so we can track it.',
       'Child seats are free, just mention the age of the child.',
       'For early morning departures, book at least a few hours in advance.',
+    ],
+    seoTitle: 'Skopje Airport to Skopje Taxi €25 | Fixed Price 24/7',
+    heading: 'Skopje Airport to Skopje Taxi',
+    faqs: [
+      {
+        q: 'What is the best transport from Skopje Airport to Skopje?',
+        a: 'There are three options: the airport bus (cheap, fixed stops, runs around flight times), the taxi rank outside arrivals (about 1,500 denars), or a pre-booked transfer for €25 per car with the driver waiting inside the terminal. With bags or a late landing, most people take a car.',
+      },
+      {
+        q: 'Is there Uber or Bolt at Skopje Airport?',
+        a: 'No. Neither Uber nor Bolt works in Skopje, so you either take a taxi from the rank or book a driver before you fly.',
+      },
     ],
   },
   {
@@ -97,6 +118,12 @@ export const transfers: Transfer[] = [
       'Bring a valid passport or national ID card accepted by Kosovo.',
       'Waiting times at the border can vary during holidays and weekends.',
       'Return trips can be booked for the same day or any later date.',
+    ],
+    faqs: [
+      {
+        q: 'Do you speak Albanian? (Taxi Shkup Prishtinë)',
+        a: 'Yes, several of our drivers speak Albanian as well as English and Macedonian. You can message us in Albanian on WhatsApp to book a taxi Shkup – Prishtinë.',
+      },
     ],
   },
   {
@@ -254,7 +281,7 @@ export const transfers: Transfer[] = [
     to: 'Tirana',
     price: 250,
     distance: '~290 km',
-    duration: '~3h 30m',
+    duration: '~4h 30m',
     tag: 'Border crossing',
     image: '/images/transfer-tirana.webp',
     alt: 'Skanderbeg Square in central Tirana with mountains in the distance',
@@ -275,7 +302,7 @@ export const transfers: Transfer[] = [
       { title: 'Pickup — Your location in Skopje', text: 'Door or airport pickup, heading west' },
       { title: 'Toward Lake Ohrid', text: 'Scenic western Macedonia, coffee stop if you like' },
       { title: 'Albanian border', text: 'Short passport check' },
-      { title: 'Drop-off — Your address in Tirana', text: 'About 3h 30m after departure' },
+      { title: 'Drop-off — Your address in Tirana', text: 'About 4h 30m after departure' },
     ],
     important: 'Bring a passport or ID accepted by Albania. Mountain roads are winding — tell us if you get car sick.',
     goodToKnow: [
@@ -359,43 +386,6 @@ export const transfers: Transfer[] = [
     ],
   },
   {
-    slug: 'ohrid-skopje',
-    route: 'Ohrid – Skopje',
-    from: 'Ohrid',
-    to: 'Skopje',
-    price: 140,
-    distance: '~170 km',
-    duration: '~2h 30m',
-    tag: 'Domestic',
-    image: '/images/transfer-skopje.webp',
-    alt: 'Stone Bridge over the Vardar river in Skopje with the fortress behind',
-    description:
-      'Heading back from the lake? We pick you up at your hotel in Ohrid and take you to any address in Skopje or straight to Skopje Airport.',
-    about: [
-      'After a few days by Lake Ohrid, the last thing you want is a long bus journey with a heavy suitcase. We collect you from your door in Ohrid, Struga or St. Naum and drive you back east in comfort.',
-      'The road winds through Kichevo, Gostivar and Tetovo before joining the highway into Skopje. If you have a flight, we time the pickup so you reach Skopje Airport with plenty of time to spare.',
-    ],
-    highlights: [
-      'Pickup from any hotel in Ohrid, Struga or St. Naum',
-      'Direct drop-off at Skopje Airport for your flight',
-      'Photo stops along the mountain road on request',
-      'No bus station, no luggage hassle',
-      'Fixed price for the whole car, not per person',
-    ],
-    journey: [
-      { title: 'Pickup — Your hotel in Ohrid', text: 'At the time that suits you or your flight' },
-      { title: 'Over the mountains', text: 'Forest road past Kichevo' },
-      { title: 'Past Gostivar and Tetovo', text: 'Onto the highway toward the capital' },
-      { title: 'Drop-off — Skopje or Skopje Airport', text: 'About 2h 30m after departure' },
-    ],
-    important: 'Catching a flight? Tell us the departure time and we will plan the pickup around it.',
-    goodToKnow: [
-      'No border crossing, so your usual ID is enough.',
-      'For early flights, book the evening before at the latest.',
-      'Child seats are free, just mention the age of the child.',
-    ],
-  },
-  {
     slug: 'skopje-ferizaj',
     route: 'Skopje – Ferizaj',
     from: 'Skopje',
@@ -430,6 +420,14 @@ export const transfers: Transfer[] = [
       'Border waits can be longer during summer and holidays.',
       'We can continue on to Prizren or Pristina on request.',
       'Return trips can be booked for any date.',
+    ],
+    seoTitle: 'Taxi from Skopje to Ferizaj €80 | Skopje–Ferizaj Transfer',
+    heading: 'Skopje to Ferizaj Taxi',
+    faqs: [
+      {
+        q: 'Can I book a taxi in Ferizaj back to Skopje?',
+        a: 'Yes. We pick up from any address in Ferizaj and drive you to Skopje or Skopje Airport for the same €80. If you are searching for a taxi Ferizaj or taksi Ferizaj to the airport, just message us your pickup time.',
+      },
     ],
   },
   {
@@ -551,19 +549,82 @@ export const SKOPJE_AIRPORT_PICKUP = 'Skopje Airport (SKP)'
 
 export const pickupPointLabels: Record<PickupPoint, string> = {
   airport: 'Skopje Airport',
-  city: 'Skopje City',
+  city: 'Skopje',
 }
 
-export function hasPickupPointChoice(transfer?: Pick<Transfer, 'from'>) {
-  return transfer?.from === 'Skopje'
+export function hasPickupPointChoice(transfer?: Pick<Transfer, 'from' | 'to'>) {
+  return transfer?.from === 'Skopje' && transfer.to !== 'Skopje Airport'
 }
 
 export function hasLockedAirportPickup(transfer?: Pick<Transfer, 'from'>) {
   return transfer?.from === 'Skopje Airport'
 }
 
-export const allTransfers: Transfer[] = [...transfers, ...skiTransfers]
+export const dropoffPointLabels: Record<PickupPoint, string> = {
+  airport: 'Skopje Airport',
+  city: 'Address in Skopje',
+}
+
+export function hasDropoffPointChoice(transfer?: Pick<Transfer, 'from' | 'to'>) {
+  return transfer?.to === 'Skopje' && transfer.from !== 'Skopje Airport'
+}
+
+export function endsAtSkopjeAirport(transfer?: Pick<Transfer, 'to'>) {
+  return transfer?.to === 'Skopje Airport'
+}
+
+/** The town a pickup address belongs to, e.g. "Skopje City" → "Skopje". */
+export function pickupArea(transfer: Pick<Transfer, 'from'>) {
+  return transfer.from.replace(/ City$/, '')
+}
+
+const returnImages = {
+  airport: {
+    image: '/images/transfer-airport.webp',
+    alt: 'Black Ford Mondeo waiting outside the departures entrance of Skopje International Airport at dusk',
+  },
+  city: {
+    image: '/images/transfer-skopje.webp',
+    alt: 'Stone Bridge over the Vardar river in Skopje with the fortress behind',
+  },
+}
+
+function buildReturn(forward: Transfer): Transfer {
+  const written = returnCopy[forward.slug]
+  const copy = written ?? templatedReturnCopy(forward)
+  return {
+    ...copy,
+    ...returnImages[endsAtSkopjeAirport({ to: forward.from }) ? 'airport' : 'city'],
+    route: `${forward.to} – ${forward.from}`,
+    from: forward.to,
+    to: forward.from,
+    price: forward.price,
+    distance: forward.distance,
+    duration: forward.duration,
+    tag: copy.tag ?? forward.tag,
+    returnOf: forward.slug,
+    ...(written ? {} : { templated: true }),
+  }
+}
+
+/** The ride back for every forward route, at the forward route's price, distance and duration. */
+export const returnTransfers: Transfer[] = [...transfers, ...skiTransfers].map(buildReturn)
+
+/** Return routes with their own hand-written page. */
+export const writtenReturnTransfers = returnTransfers.filter((transfer) => !transfer.templated)
+
+/** Hand-written routes that end in Skopje (city or airport, the guest chooses). */
+export const toSkopjeTransfers = writtenReturnTransfers.filter(hasDropoffPointChoice)
+
+export const allTransfers: Transfer[] = [...transfers, ...skiTransfers, ...returnTransfers]
 
 export function getTransfer(slug: string) {
   return allTransfers.find((transfer) => transfer.slug === slug)
+}
+
+export function getReverse(transfer?: Pick<Transfer, 'slug' | 'returnOf'>) {
+  if (!transfer) return undefined
+  return transfer.returnOf
+    ? getTransfer(transfer.returnOf)
+    : returnTransfers.find((candidate) => candidate.returnOf === transfer.slug)
 }

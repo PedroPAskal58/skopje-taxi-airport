@@ -3,7 +3,12 @@ import { pool } from '@/lib/db'
 
 // Idempotent: every statement uses IF NOT EXISTS, so it is safe to run on every boot
 // and lets a fresh Neon database (new account, new chat, new deploy) work with zero manual SQL.
+// The script is sent as one query, so Postgres runs it as a single transaction. The advisory lock
+// makes server instances that start at the same moment take turns: without it, concurrent
+// CREATE TABLE IF NOT EXISTS on an empty database fails with a duplicate-key error for all but one.
 export const SCHEMA_SQL = `
+SELECT pg_advisory_xact_lock(7274001);
+
 CREATE TABLE IF NOT EXISTS "user" (
   "id" text PRIMARY KEY,
   "name" text NOT NULL,
@@ -78,9 +83,11 @@ ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "email" text NOT NULL DEFAULT ''
 ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "channel" text NOT NULL DEFAULT 'web';
 ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "whatsapp_sent_at" timestamptz;
 ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "child_seats" text NOT NULL DEFAULT '';
+ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "sender_hash" text NOT NULL DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS "bookings_status_idx" ON "bookings" ("status", "updated_at" DESC);
 CREATE INDEX IF NOT EXISTS "bookings_user_idx" ON "bookings" ("userId");
+CREATE INDEX IF NOT EXISTS "bookings_sender_idx" ON "bookings" ("sender_hash", "created_at" DESC);
 
 CREATE TABLE IF NOT EXISTS "contact_messages" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),

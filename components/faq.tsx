@@ -65,6 +65,10 @@ export const faqs: FaqItem[] = [
     a: 'Absolutely. We offer transfers across Macedonia and to international destinations, plus private day tours to Ohrid, Matka, Stobi and more.',
   },
   {
+    q: 'Is Skopje Taxi Airport the same as Skopje Airport Taxi?',
+    a: 'Yes. Our web address is skopjetaxiairport.com, so some people know us as Skopje Taxi Airport. It is the same local company, with the same drivers and the same fixed prices.',
+  },
+  {
     q: 'Can I change or cancel my booking?',
     a: 'Yes. Plans change — just message us on WhatsApp, Viber or by phone as early as possible and we will update or cancel your booking.',
   },

@@ -2,16 +2,21 @@
 
 import { createHash, randomBytes } from 'node:crypto'
 import { cookies } from 'next/headers'
-import { and, asc, eq, gt, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { bookings } from '@/lib/db/schema'
+import { ensureSchema } from '@/lib/db/ensure-schema'
 import { expireStaleWhatsAppBookings } from '@/lib/db/expire-whatsapp'
 import { getPickupTimestamp } from '@/lib/booking-time'
 import { validateBookingDetails, type BookingRecord } from '@/lib/booking-validation'
 import { tourList, allTransfers, vehicles } from '@/lib/site'
 import { notifyNewBooking } from '@/lib/telegram'
+import { senderHashFor } from '@/lib/sender-hash'
 
 const COOKIE = 'sat-guest-bookings'
+const HOUR = 60 * 60 * 1000
+const MAX_PER_HOUR = 10
+const MAX_PER_DAY = 30
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 async function guestId(create = false) {
@@ -41,6 +46,7 @@ function serialize(row: typeof bookings.$inferSelect): BookingRecord {
 export async function listBookings() {
   const userId = await guestId()
   if (!userId) return []
+  await ensureSchema()
   await expireStaleWhatsAppBookings(userId)
   const rows = await db.select().from(bookings).where(eq(bookings.userId, userId)).orderBy(asc(bookings.pickupAt))
   return rows.map(serialize)
@@ -68,6 +74,8 @@ export async function createBooking(input: unknown) {
   try {
     details = validateBookingDetails(input)
     const v = input as Record<string, unknown>
+    // Honeypot: real visitors never see or fill this field.
+    if (typeof v.website === 'string' && v.website.trim()) throw new Error('We could not take this request online. Please message us on WhatsApp and we will book your ride.')
     channel = v.channel === 'whatsapp' ? 'whatsapp' : 'web'
     id = typeof v.id === 'string' ? v.id : ''
     key = typeof v.key === 'string' ? v.key : ''
@@ -77,12 +85,24 @@ export async function createBooking(input: unknown) {
     if ((key.startsWith('transfer:') || key.startsWith('car:')) && details.dropoff.length < 3) throw new Error('Please enter your drop-off location.')
   } catch (error) { return { error: error instanceof Error ? error.message : 'Please check your details.' } }
   try {
+    await ensureSchema()
     const userId = (await guestId(true))!
     const [existing] = await db.select().from(bookings).where(and(eq(bookings.userId, userId), eq(bookings.id, id)))
     if (existing) return { booking: serialize(existing) }
     const upcoming = await db.select({ id: bookings.id }).from(bookings).where(and(eq(bookings.userId, userId), eq(bookings.status, 'requested'), gt(bookings.pickupAt, new Date())))
     if (upcoming.length >= 10) return { error: 'You already have 10 upcoming requests. Please manage an existing booking first.' }
-    const [row] = await db.insert(bookings).values({ ...details, id, userId, key, car, title, channel, passengers: Number(details.passengers), pickupAt: new Date(getPickupTimestamp(details.date, details.time)!) }).onConflictDoNothing().returning()
+    const senderHash = await senderHashFor('booking')
+    const values = { ...details, id, userId, key, car, title, channel, senderHash, passengers: Number(details.passengers), pickupAt: new Date(getPickupTimestamp(details.date, details.time)!) }
+    const row = await db.transaction(async tx => {
+      // Requests from one address take turns here, so a burst of parallel requests cannot slip past the limits.
+      await tx.execute(sql`select pg_advisory_xact_lock(7274002, hashtext(${senderHash}))`)
+      const recent = await tx.select({ createdAt: bookings.createdAt }).from(bookings).where(and(eq(bookings.senderHash, senderHash), gt(bookings.createdAt, new Date(Date.now() - 24 * HOUR)))).orderBy(desc(bookings.createdAt)).limit(MAX_PER_DAY)
+      const lastHour = recent.filter(booking => booking.createdAt.getTime() > Date.now() - HOUR).length
+      if (recent.length >= MAX_PER_DAY || lastHour >= MAX_PER_HOUR) return 'limited' as const
+      const [inserted] = await tx.insert(bookings).values(values).onConflictDoNothing().returning()
+      return inserted ?? null
+    })
+    if (row === 'limited') return { error: 'We have received several booking requests from your network. Please message us on WhatsApp and we will arrange your ride.' }
     if (!row) {
       const [retry] = await db.select().from(bookings).where(and(eq(bookings.userId, userId), eq(bookings.id, id)))
       if (retry) return { booking: serialize(retry) }
@@ -104,6 +124,7 @@ export async function updateBooking(id: string, revision: number, input: unknown
   const userId = await guestId()
   if (!userId || !UUID.test(id) || !Number.isInteger(revision)) return { error: 'Booking not found in this browser.' }
   try {
+    await ensureSchema()
     const [current] = await db.select().from(bookings).where(and(eq(bookings.id, id), eq(bookings.userId, userId)))
     if (!current) return { error: 'Booking not found.' }
     if ((current.key.startsWith('transfer:') || current.key.startsWith('car:')) && details.dropoff.length < 3) return { error: 'Please enter your drop-off location.' }
@@ -120,6 +141,7 @@ export async function cancelBooking(id: string, revision: number) {
   const userId = await guestId()
   if (!userId || !UUID.test(id) || !Number.isInteger(revision)) return { error: 'Booking not found in this browser.' }
   try {
+    await ensureSchema()
     const [row] = await db.update(bookings).set({ status: 'cancelled', cancelledAt: new Date(), updatedAt: new Date(), revision: revision + 1, notificationPending: true }).where(and(eq(bookings.id, id), eq(bookings.userId, userId), eq(bookings.revision, revision), inArray(bookings.status, ['requested', 'approved']), gt(bookings.pickupAt, new Date()))).returning()
     if (!row) return { error: 'This booking changed or its pickup time has passed. Refresh to see its latest status.' }
     return { booking: serialize(row) }
@@ -130,6 +152,7 @@ async function updateWhatsAppState(id: string, sent: boolean) {
   const userId = await guestId()
   if (!userId || !UUID.test(id)) return { error: 'Booking not found in this browser.' }
   try {
+    await ensureSchema()
     const [row] = await db
       .update(bookings)
       .set(sent ? { channel: 'whatsapp', whatsappSentAt: new Date(), updatedAt: new Date() } : { channel: 'whatsapp', updatedAt: new Date() })

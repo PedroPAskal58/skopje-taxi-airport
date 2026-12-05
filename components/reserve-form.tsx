@@ -3,8 +3,11 @@
 import { useRef, useState } from 'react'
 import { BookingPhoneField } from '@/components/booking-phone-field'
 import { BookingScheduleFields } from '@/components/booking-schedule-fields'
-import { validateBookingDetails } from '@/lib/booking-validation'
+import { bookingDateBounds, validateBookingDetails } from '@/lib/booking-validation'
+import { formatPickupDate, getPickupTimestamp } from '@/lib/booking-time'
+import { durationMinutes } from '@/lib/duration'
 import { ChildSeatField } from '@/components/child-seat-field'
+import { BookingHoneypot } from '@/components/booking-honeypot'
 import { describeChildSeats } from '@/lib/child-seats'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -17,23 +20,30 @@ import {
   Phone,
   MessageCircle,
   ArrowLeft,
+  ArrowRight,
   CalendarClock,
   Clock,
   MapPin,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { site, vehicles, tours, type VehicleSlug, type TourSlug } from '@/lib/site'
-import { buildCustomerMessage } from '@/lib/whatsapp-message'
+import { buildCustomerMessage, buildRoundTripMessage } from '@/lib/whatsapp-message'
 import {
+  dropoffPointLabels,
+  endsAtSkopjeAirport,
+  getReverse,
   getTransfer,
+  hasDropoffPointChoice,
   hasPickupPointChoice,
   hasLockedAirportPickup,
+  pickupArea,
   pickupPointLabels,
   SKOPJE_AIRPORT_PICKUP,
   type PickupPoint,
   type Transfer,
 } from '@/lib/transfers'
 import { PickupPointChoice } from '@/components/pickup-point-choice'
+import { DirectionSwitch } from '@/components/direction-switch'
 import { RoutePicker } from '@/components/route-picker'
 import { saveBooking } from '@/lib/booking-memory'
 
@@ -95,9 +105,23 @@ type Subject =
       image: string
     }
 
-function defaultPickup(transfer?: Pick<Transfer, 'from'>) {
-  if (hasPickupPointChoice(transfer)) return ''
+function defaultPickup(transfer?: Transfer) {
+  // Rides back to Skopje start at the guest's own address, so there is nothing sensible to prefill.
+  if (hasPickupPointChoice(transfer) || transfer?.returnOf) return ''
   return hasLockedAirportPickup(transfer) ? SKOPJE_AIRPORT_PICKUP : transfer?.from ?? ''
+}
+
+function defaultDropoff(transfer?: Transfer) {
+  return hasDropoffPointChoice(transfer) ? '' : transfer?.to ?? ''
+}
+
+// `null` means "follow the outbound ride": the return starts where the outbound ended, and ends where it began.
+type ReturnRide = { date: string; time: string; flight: string; pickup: string | null; dropoff: string | null }
+
+const emptyReturn: ReturnRide = { date: '', time: '', flight: '', pickup: null, dropoff: null }
+
+function withLegNote(note: string, notes: string) {
+  return [note, notes.trim()].filter(Boolean).join('\n')
 }
 
 export function ReserveForm({
@@ -107,6 +131,7 @@ export function ReserveForm({
   customTransfer: initialCustomTransfer,
   transfer: initialTransfer,
   childSeat,
+  airportPickup,
 }: {
   car?: VehicleSlug
   tour?: TourSlug
@@ -114,6 +139,7 @@ export function ReserveForm({
   customTransfer?: boolean
   transfer?: string
   childSeat?: boolean
+  airportPickup?: boolean
 }) {
   const [routeKey, setRouteKey] = useState(
     initialTransfer
@@ -209,8 +235,20 @@ export function ReserveForm({
 
   const showPickupChoice = hasPickupPointChoice(transfer)
   const pickupLocked = isTransfer && hasLockedAirportPickup(transfer)
-  const [pickupPoint, setPickupPoint] = useState<PickupPoint>('city')
+  const [startsAtAirport] = useState(() => !!airportPickup && showPickupChoice)
+  const [pickupPoint, setPickupPoint] = useState<PickupPoint>(startsAtAirport ? 'airport' : 'city')
   const fromLabel = showPickupChoice ? pickupPointLabels[pickupPoint] : transfer?.from
+  const showDropoffChoice = hasDropoffPointChoice(transfer)
+  const [dropoffPoint, setDropoffPoint] = useState<PickupPoint>('city')
+  const toLabel = showDropoffChoice ? dropoffPointLabels[dropoffPoint] : transfer?.to
+  const airportDropoff = showDropoffChoice ? dropoffPoint === 'airport' : endsAtSkopjeAirport(transfer)
+  const flightLabel = airportDropoff ? 'Departure flight' : 'Flight number'
+
+  const reverse = getReverse(transfer)
+  const [addReturn, setAddReturn] = useState(false)
+  const [returnRide, setReturnRide] = useState<ReturnRide>(emptyReturn)
+  const returnRequestId = useRef<string | null>(null)
+  const dateBounds = bookingDateBounds()
 
   function choosePickupPoint(point: PickupPoint) {
     setPickupPoint(point)
@@ -220,15 +258,25 @@ export function ReserveForm({
     }))
   }
 
+  function chooseDropoffPoint(point: PickupPoint) {
+    setDropoffPoint(point)
+    setForm((prev) => ({
+      ...prev,
+      dropoff: point === 'airport' ? SKOPJE_AIRPORT_PICKUP : '',
+    }))
+  }
+
   function chooseRoute(nextKey: string) {
     const [kind, slug] = nextKey.split(':')
     const next = kind === 'transfer' ? getTransfer(slug) : undefined
     setRouteKey(nextKey)
     setPickupPoint('city')
+    setDropoffPoint('city')
+    setReturnRide((prev) => ({ ...prev, pickup: null, dropoff: null }))
     setForm((prev) => ({
       ...prev,
       pickup: defaultPickup(next),
-      dropoff: next?.to ?? '',
+      dropoff: defaultDropoff(next),
       destination: '',
       flight: kind === 'tour' ? '' : prev.flight,
     }))
@@ -236,6 +284,7 @@ export function ReserveForm({
     const params = new URLSearchParams(window.location.search)
     params.delete('transfer')
     params.delete('tour')
+    params.delete('pickup')
     params.set(kind, slug)
     window.history.replaceState(null, '', `?${params}`)
   }
@@ -244,8 +293,8 @@ export function ReserveForm({
     name: '',
     phone: '',
     email: '',
-    pickup: defaultPickup(transfer),
-    dropoff: transfer?.to ?? '',
+    pickup: startsAtAirport ? SKOPJE_AIRPORT_PICKUP : defaultPickup(transfer),
+    dropoff: defaultDropoff(transfer),
     destination: '',
     date: '',
     time: '',
@@ -259,10 +308,65 @@ export function ReserveForm({
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const requestId = useRef<string | null>(null)
+  const honeypot = useRef<HTMLInputElement>(null)
+
+  const roundTrip = addReturn && transfer && reverse ? { outbound: transfer, back: reverse } : null
+  // A bare town name is not an address a driver can find, so ask for one instead of mirroring it.
+  const returnPickup = returnRide.pickup ?? (form.dropoff.trim() === transfer?.to ? '' : form.dropoff)
+  const returnDropoff = returnRide.dropoff ?? form.pickup
+  const returnWhen = roundTrip ? formatPickupDate(returnRide.date, returnRide.time) : null
 
   function update(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((prev) => ({ ...prev, [field]: e.target.value }))
+  }
+
+  function updateReturn(field: keyof ReturnRide) {
+    return (e: React.ChangeEvent<HTMLInputElement>) =>
+      setReturnRide((prev) => ({ ...prev, [field]: e.target.value }))
+  }
+
+  function buildRoundTripText(ids?: { outbound: string; back: string }) {
+    if (!roundTrip) return ''
+    const car = vehicles[chosenCar]
+    const { outbound, back } = roundTrip
+    return buildRoundTripMessage({
+      intro: `I'd like to book a round trip: ${outbound.route} and back (€${outbound.price} each way, €${outbound.price + back.price} in total).`,
+      legs: [
+        {
+          label: 'Outbound',
+          title: outbound.route,
+          bookingId: ids?.outbound,
+          details: [
+            ['Date', form.date],
+            ['Time', form.time],
+            ['Pickup', form.pickup],
+            ['Drop-off', form.dropoff],
+            [flightLabel, form.flight],
+          ],
+        },
+        {
+          label: 'Return',
+          title: back.route,
+          bookingId: ids?.back,
+          details: [
+            ['Date', returnRide.date],
+            ['Time', returnRide.time],
+            ['Pickup', returnPickup],
+            ['Drop-off', returnDropoff],
+            ['Flight', returnRide.flight],
+          ],
+        },
+      ],
+      shared: [
+        ['Passengers', form.passengers],
+        ['Child seats', childSeatSummary],
+        ['Vehicle', car ? `${car.name} (${car.type})` : ''],
+        ['Notes', form.notes],
+      ],
+      name: form.name,
+      phone: form.phone,
+    })
   }
 
   function buildMessage(bookingId?: string) {
@@ -308,7 +412,7 @@ export function ReserveForm({
 
     const intro =
       subject.kind === 'transfer'
-        ? `I'd like to book a transfer: ${subject.title} (from €${subject.price}).`
+        ? `I'd like to book a transfer: ${subject.title} (€${subject.price}).`
         : subject.kind === 'customTransfer'
           ? `I'd like to request a private transfer.`
           : `I'd like to reserve a ${subject.title} (${subject.subtitle}).`
@@ -323,7 +427,7 @@ export function ReserveForm({
         ['Child seats', childSeatSummary],
         ['Pickup', form.pickup],
         ['Drop-off', form.dropoff],
-        ['Flight', form.flight],
+        [flightLabel, form.flight],
         ['Vehicle', subject.kind === 'transfer' || subject.kind === 'customTransfer' ? vehicle : ''],
         ['Notes', form.notes],
       ],
@@ -337,8 +441,55 @@ export function ReserveForm({
     void persist('web')
   }
 
+  async function persistRoundTrip(channel: 'web' | 'whatsapp', { outbound, back }: { outbound: Transfer; back: Transfer }) {
+    setSubmitError('')
+    try {
+      const shared = { ...form, childSeats: childAges.join(',') }
+      const outboundDetails = validateBookingDetails({
+        ...shared,
+        notes: withLegNote(`Round trip. Return ride: ${back.route}, ${returnRide.date} at ${returnRide.time}.`, form.notes),
+      })
+      let backDetails
+      try {
+        backDetails = validateBookingDetails({
+          ...shared,
+          pickup: returnPickup,
+          dropoff: returnDropoff,
+          date: returnRide.date,
+          time: returnRide.time,
+          flight: returnRide.flight,
+          notes: withLegNote(`Round trip. Outbound ride: ${outbound.route}, ${form.date} at ${form.time}.`, form.notes),
+        })
+      } catch (error) {
+        throw new Error(`Return ride: ${error instanceof Error ? error.message : 'please check the details.'}`)
+      }
+      if (backDetails.dropoff.length < 3) throw new Error('Return ride: please enter your drop-off location.')
+      const arrivesAt = getPickupTimestamp(form.date, form.time)! + durationMinutes(outbound.duration) * 60_000
+      if (getPickupTimestamp(returnRide.date, returnRide.time)! <= arrivesAt) {
+        throw new Error(
+          `The return pickup must be after you arrive in ${outbound.to}. The drive takes ${outbound.duration.replace('~', 'about ')}, so please choose a later return time.`,
+        )
+      }
+      // Stable ids make a retry safe: a leg that was already saved is returned, not created twice.
+      requestId.current ??= crypto.randomUUID()
+      returnRequestId.current ??= crypto.randomUUID()
+      const ids = { outbound: requestId.current, back: returnRequestId.current }
+      // Open the tab synchronously so mobile browsers don't treat it as a blocked popup.
+      if (channel === 'whatsapp') window.open(`${site.whatsapp}?text=${encodeURIComponent(buildRoundTripText(ids))}`, '_blank', 'noopener,noreferrer')
+      setSaving(true)
+      await saveBooking(
+        { ...outboundDetails, id: ids.outbound, channel, key: `transfer:${outbound.slug}`, title: outbound.route, car: chosenCar, website: honeypot.current?.value ?? '' },
+        { celebrate: false },
+      )
+      await saveBooking({ ...backDetails, id: ids.back, channel, key: `transfer:${back.slug}`, title: back.route, car: chosenCar, website: honeypot.current?.value ?? '' })
+      router.replace('/bookings')
+    } catch (error) { setSubmitError(error instanceof Error ? error.message : 'Please try again.') }
+    finally { setSaving(false) }
+  }
+
   async function persist(channel: 'web' | 'whatsapp') {
     if (saving) return
+    if (roundTrip) return persistRoundTrip(channel, roundTrip)
     setSubmitError('')
     try {
       const details = validateBookingDetails({ ...form, childSeats: childAges.join(','), dropoff: form.destination || form.dropoff })
@@ -351,6 +502,7 @@ export function ReserveForm({
         ...details, id, channel,
         key: routeKey || `car:${chosenCar}`,
         title: subject.title, car: chosenCar,
+        website: honeypot.current?.value ?? '',
       })
       router.replace(`/bookings/${booking.id}`)
     } catch (error) { setSubmitError(error instanceof Error ? error.message : 'Please try again.') }
@@ -432,7 +584,7 @@ export function ReserveForm({
                       <Clock className="size-4 text-gold" aria-hidden="true" /> {subject.duration}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                      from €{subject.price}
+                      €{subject.price} per car
                     </span>
                   </>
                 ) : subject.kind === 'tour' ? (
@@ -466,8 +618,17 @@ export function ReserveForm({
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">To</dt>
-                      <dd className="text-right font-medium text-foreground">{subject.to}</dd>
+                      <dd className="text-right font-medium text-foreground">{toLabel}</dd>
                     </div>
+                    {roundTrip && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Return ride</dt>
+                        <dd className="text-right font-medium text-foreground">
+                          {roundTrip.back.from} to {roundTrip.back.to}
+                          {returnWhen && <span className="block text-muted-foreground">{returnWhen}</span>}
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">Vehicle</dt>
                       <dd className="text-right font-medium text-foreground">
@@ -482,10 +643,22 @@ export function ReserveForm({
                         </dd>
                       </div>
                     )}
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">Price from</dt>
-                      <dd className="text-right font-semibold text-gold">€{subject.price}</dd>
-                    </div>
+                    {roundTrip ? (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Total price</dt>
+                        <dd className="text-right font-semibold text-gold">
+                          €{roundTrip.outbound.price + roundTrip.back.price}
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            2 rides × €{subject.price}
+                          </span>
+                        </dd>
+                      </div>
+                    ) : (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Fixed price</dt>
+                        <dd className="text-right font-semibold text-gold">€{subject.price}</dd>
+                      </div>
+                    )}
                   </dl>
                   <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                     {subject.description}
@@ -513,8 +686,9 @@ export function ReserveForm({
 
               <p className="mt-4 flex items-start gap-2 rounded-xl bg-secondary/60 p-3 text-xs text-muted-foreground">
                 <CalendarClock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-                Prices are fixed on confirmation, but may vary slightly with current fuel prices.
-                We&apos;ll confirm your exact fare when we reply.
+                {subject.kind === 'transfer'
+                  ? 'This price is fixed for the whole car, with no extra charge for luggage, night rides or flight delays. We confirm it in writing when we reply.'
+                  : 'We confirm your fixed price in writing when we reply, before you travel.'}
               </p>
             </div>
           </div>
@@ -585,6 +759,13 @@ export function ReserveForm({
               ) : (
               <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
                 {showRoutePicker && <RoutePicker value={routeKey} onChange={chooseRoute} />}
+                {transfer && (
+                  <DirectionSwitch
+                    transfer={transfer}
+                    onChange={(slug) => chooseRoute(`transfer:${slug}`)}
+                    className="sm:col-span-2"
+                  />
+                )}
                 {canChooseCar && (
                   <div className="sm:col-span-2">
                     <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
@@ -638,7 +819,16 @@ export function ReserveForm({
                   />
                 )}
                 {!showPickupChoice && (
-                  <Field label={isTour ? 'Pickup / hotel' : 'Pickup location'} required>
+                  <Field
+                    label={
+                      transfer?.returnOf
+                        ? `Pickup address in ${pickupArea(transfer)}`
+                        : isTour
+                          ? 'Pickup / hotel'
+                          : 'Pickup location'
+                    }
+                    required
+                  >
                     <input
                       required
                       readOnly={pickupLocked}
@@ -650,11 +840,26 @@ export function ReserveForm({
                           ? `${inputCls} cursor-not-allowed border-border bg-secondary text-muted-foreground`
                           : inputCls
                       }
-                      placeholder={isTour ? 'e.g. Your hotel in Skopje' : 'e.g. Skopje Airport (SKP)'}
+                      placeholder={
+                        transfer?.returnOf
+                          ? 'Hotel name or street & number'
+                          : isTour
+                            ? 'e.g. Your hotel in Skopje'
+                            : 'e.g. Skopje Airport (SKP)'
+                      }
                     />
                   </Field>
                 )}
-                {!isTour && (
+                {showDropoffChoice && (
+                  <PickupPointChoice
+                    mode="dropoff"
+                    value={dropoffPoint}
+                    onChange={chooseDropoffPoint}
+                    address={form.dropoff}
+                    onAddressChange={(dropoff) => setForm((prev) => ({ ...prev, dropoff }))}
+                  />
+                )}
+                {!isTour && !showDropoffChoice && (
                   <Field label="Drop-off location" required={!isTransfer}>
                     <input
                       required={!isTransfer}
@@ -666,7 +871,7 @@ export function ReserveForm({
                           ? `${inputCls} cursor-not-allowed border-border bg-secondary text-muted-foreground`
                           : inputCls
                       }
-                      placeholder="e.g. City center hotel"
+                      placeholder="e.g. Hotel name or address"
                       aria-readonly={isTransfer}
                     />
                   </Field>
@@ -686,18 +891,101 @@ export function ReserveForm({
                 )}
                 <BookingScheduleFields date={form.date} time={form.time} passengers={form.passengers} onChange={(field, value) => setForm(previous => ({ ...previous, [field]: value }))} />
                 {!isTour && (
-                  <Field label="Flight number">
+                  <Field label={flightLabel}>
                     <input
                       value={form.flight}
                       onChange={update('flight')}
+                      maxLength={30}
                       className={inputCls}
                       placeholder={
-                        showPickupChoice && pickupPoint === 'airport'
-                          ? 'e.g. W6 4321, so we can track your landing'
-                          : 'Optional'
+                        airportDropoff
+                          ? 'e.g. W6 4322, so we plan around your departure'
+                          : showPickupChoice && pickupPoint === 'airport'
+                            ? 'e.g. W6 4321, so we can track your landing'
+                            : 'Optional'
                       }
                     />
                   </Field>
+                )}
+                {transfer && reverse && (
+                  <div className="rounded-2xl border border-border bg-secondary/30 p-4 sm:col-span-2">
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={addReturn}
+                        onChange={(e) => setAddReturn(e.target.checked)}
+                        className="mt-0.5 size-5 shrink-0 accent-gold"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-foreground">Add a return ride</span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+                          {reverse.from}
+                          <ArrowRight className="size-3.5 shrink-0 text-gold" aria-hidden="true" />
+                          <span className="sr-only">to</span>
+                          {reverse.to} · €{reverse.price}
+                        </span>
+                      </span>
+                    </label>
+                    {addReturn && (
+                      <div className="mt-4 grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+                        <Field label="Return date" required>
+                          <input
+                            required
+                            type="date"
+                            min={form.date || dateBounds.min}
+                            max={dateBounds.max}
+                            value={returnRide.date}
+                            onChange={updateReturn('date')}
+                            className={inputCls}
+                          />
+                        </Field>
+                        <Field label="Return time (Skopje)" required>
+                          <input
+                            required
+                            type="time"
+                            value={returnRide.time}
+                            onChange={updateReturn('time')}
+                            className={inputCls}
+                          />
+                        </Field>
+                        <Field label={`Return pickup in ${pickupArea(reverse)}`} required>
+                          <input
+                            required
+                            minLength={3}
+                            maxLength={250}
+                            value={returnPickup}
+                            onChange={updateReturn('pickup')}
+                            className={inputCls}
+                            placeholder="Hotel name or street & number"
+                          />
+                        </Field>
+                        <Field label="Return drop-off" required>
+                          <input
+                            required
+                            minLength={3}
+                            maxLength={250}
+                            value={returnDropoff}
+                            onChange={updateReturn('dropoff')}
+                            className={inputCls}
+                            placeholder="Airport, hotel name or street & number"
+                          />
+                        </Field>
+                        <Field label="Return flight number">
+                          <input
+                            maxLength={30}
+                            value={returnRide.flight}
+                            onChange={updateReturn('flight')}
+                            className={inputCls}
+                            placeholder="Optional"
+                          />
+                        </Field>
+                        <p className="text-sm leading-relaxed text-muted-foreground sm:col-span-2">
+                          Sent as two rides in one request, €{transfer.price + reverse.price} in total. Each
+                          ride is confirmed and tracked on its own.
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 )}
                 <ChildSeatField ages={childAges} onChange={setChildAges} />
                 <div className="sm:col-span-2">
@@ -719,10 +1007,13 @@ export function ReserveForm({
                 </div>
 
                 <div className="sm:col-span-2 mt-2 flex flex-col gap-3">
+                  <BookingHoneypot ref={honeypot} />
                   {submitError && <p role="alert" className="text-sm text-foreground">{submitError}</p>}
                   <Button type="submit" disabled={saving} aria-busy={saving} className="w-full bg-gold text-gold-foreground hover:bg-gold/90">
                     <MessageCircle className="size-5" aria-hidden="true" />
-                    {saving ? 'Saving request…' : isCustomTransfer
+                    {saving ? 'Saving request…' : roundTrip
+                      ? 'Send round-trip request'
+                      : isCustomTransfer
                       ? 'Send transfer request'
                       : isTour
                         ? 'Send tour booking request'

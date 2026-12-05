@@ -12,46 +12,29 @@ import { Faq } from '@/components/faq'
 import { Reviews } from '@/components/reviews'
 import { BookingCta } from '@/components/booking-cta'
 import { SiteFooter } from '@/components/site-footer'
-import { site } from '@/lib/site'
+import { JsonLd } from '@/components/json-ld'
 import { pageMetadata } from '@/lib/seo'
-import { socialUrls } from '@/components/social-links'
+import { businessEntity, websiteEntity } from '@/lib/structured-data'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Skopje Airport Taxi & Private Transfers €25 | Fixed Price 24/7',
+  title: 'Skopje Airport Taxi from €25 | Private Transfers 24/7',
   description:
-    'Private taxi from Skopje Airport. Skopje to Ohrid €140, Skopje city €25, Pristina €100, Thessaloniki €185. Fixed price per car, English-speaking drivers, 24/7.',
+    'Private taxi from Skopje Airport. Skopje to Ohrid €140, Skopje €25, Pristina €100, Thessaloniki €185. Fixed price per car, English-speaking drivers, 24/7.',
   path: '/',
 })
-const businessInfo = {
+
+// The hero greets by season, so let the page pick up the date once a day.
+export const revalidate = 86400
+
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'TaxiService',
-  name: site.name,
-  url: site.url,
-  telephone: '+38978968744',
-  email: site.email,
-  image: `${site.url}/og-image.png`,
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: site.rating,
-    reviewCount: site.reviewCount,
-  },
-  priceRange: '€€',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Skopje',
-    addressCountry: 'MK',
-  },
-  areaServed: ['Skopje', 'Skopje International Airport', 'Ohrid', 'Pristina', 'Thessaloniki', 'Mavrovo', 'Bansko', 'Kopaonik'],
-  openingHours: 'Mo-Su 00:00-23:59',
-  sameAs: socialUrls,
+  '@graph': [websiteEntity, businessEntity],
 }
+
 export default function Page() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(businessInfo).replace(/</g, '\\u003c') }}
-      />
+      <JsonLd data={structuredData} />
       <SiteHeader />
       <main>
         <Hero />

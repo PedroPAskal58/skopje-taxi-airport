@@ -11,7 +11,7 @@ export function BookingPhoneField({ value, onChange }: { value: string; onChange
   const invalid = touched && (!value || !isValidPhoneNumber(value))
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold text-muted-foreground">Phone / WhatsApp *</label>
+      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Phone / WhatsApp<span className="ml-0.5 text-gold">*</span></label>
       <PhoneInput id={id} name="phone" defaultCountry="MK" international countryCallingCodeEditable={false}
         countrySelectProps={{ 'aria-label': 'Phone country' }}
         value={value} onChange={v => onChange(v ?? '')} onBlur={() => setTouched(true)}

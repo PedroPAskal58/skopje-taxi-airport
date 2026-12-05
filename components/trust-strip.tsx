@@ -2,7 +2,7 @@ import { Clock, Tag, PlaneTakeoff, Award, Globe, Star, BadgeCheck } from 'lucide
 
 const items = [
   { icon: Clock, label: 'Available 24/7' },
-  { icon: Tag, label: 'Fixed Prices — From €30' },
+  { icon: Tag, label: 'Fixed Prices — From €25' },
   { icon: PlaneTakeoff, label: 'Flight Tracking Included' },
   { icon: Award, label: '15+ Years Experience' },
   { icon: Globe, label: 'International Routes' },

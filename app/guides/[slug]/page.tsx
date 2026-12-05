@@ -4,9 +4,10 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { BookingCta } from '@/components/booking-cta'
 import { GuideArticle } from '@/components/guide-article'
-import { GUIDES_PUBLISHED, getGuide, guides, type Guide } from '@/lib/guides'
+import { GUIDES_PUBLISHED, getGuide, guideUpdated, guides, type Guide } from '@/lib/guides'
 import { pageMetadata } from '@/lib/seo'
 import { site } from '@/lib/site'
+import { businessRef } from '@/lib/structured-data'
 
 export const dynamicParams = false
 
@@ -31,13 +32,17 @@ export async function generateMetadata({
   })
   return {
     ...metadata,
-    openGraph: { ...metadata.openGraph, type: 'article', publishedTime: GUIDES_PUBLISHED },
+    openGraph: {
+      ...metadata.openGraph,
+      type: 'article',
+      publishedTime: GUIDES_PUBLISHED,
+      modifiedTime: guideUpdated(guide),
+    },
   }
 }
 
 function guideJsonLd(guide: Guide) {
   const url = `${site.url}/guides/${guide.slug}`
-  const business = { '@type': 'Organization', name: site.name, url: site.url }
 
   return {
     '@context': 'https://schema.org',
@@ -56,10 +61,10 @@ function guideJsonLd(guide: Guide) {
         description: guide.description,
         image: `${site.url}${guide.image}`,
         datePublished: GUIDES_PUBLISHED,
-        dateModified: GUIDES_PUBLISHED,
+        dateModified: guideUpdated(guide),
         mainEntityOfPage: url,
-        author: business,
-        publisher: business,
+        author: businessRef,
+        publisher: businessRef,
       },
       {
         '@type': 'FAQPage',

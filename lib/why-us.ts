@@ -16,12 +16,26 @@ import {
 } from 'lucide-react'
 import { getTransfer } from '@/lib/transfers'
 
-// Published fare of the official airport taxi rank to the city centre (1,500 MKD).
+// Published fare of the official airport taxi rank to Skopje (1,500 MKD).
 const OFFICIAL_AIRPORT_FARE_EUR = 25
 
-const airportPrice = getTransfer('skopje-airport-city')?.price ?? 30
+const airportPrice = getTransfer('skopje-airport-city')?.price ?? 25
 const ohridPrice = getTransfer('skopje-ohrid')?.price ?? 140
 const airportDifference = airportPrice - OFFICIAL_AIRPORT_FARE_EUR
+
+// Written out per case so an equal fare never prints as "about €0".
+const rankComparedToUs =
+  airportDifference === 0
+    ? 'it costs the same as our car to Skopje, and you do not have to book ahead'
+    : airportDifference > 0
+      ? `it is about €${airportDifference} cheaper than our car to Skopje`
+      : `it is about €${-airportDifference} dearer than our car to Skopje, but you do not have to book ahead`
+const usComparedToRank =
+  airportDifference === 0
+    ? 'the same as the official rank'
+    : airportDifference > 0
+      ? `about €${airportDifference} more than the official rank`
+      : `about €${-airportDifference} less than the official rank`
 
 const GROUP_SIZE = 4
 
@@ -32,14 +46,14 @@ function perPerson(carPrice: number) {
 
 export const taxiFigures = [
   {
-    label: 'Official airport taxi to the city centre',
+    label: 'Official airport taxi to Skopje',
     value: '1,500 MKD',
     note: `About €${OFFICIAL_AIRPORT_FARE_EUR}, fixed, from the rank outside the terminal`,
   },
   {
     label: 'Airport bus to the city',
     value: '199 MKD',
-    note: 'About €3 per person, to three stops in the centre, seven to nine times a day',
+    note: 'About €3 per person, to three stops in Skopje, seven to nine times a day',
   },
   {
     label: 'City taxi meter',
@@ -55,7 +69,7 @@ export const taxiFigures = [
 
 export const comparisonRows = [
   {
-    label: 'Airport to city centre',
+    label: 'Skopje Airport to Skopje',
     taxi: `1,500 MKD (about €${OFFICIAL_AIRPORT_FARE_EUR}) at the official rank outside the terminal. Drivers who approach you inside name their own price.`,
     us: `€${airportPrice} per car, confirmed in writing before you fly.`,
   },
@@ -226,8 +240,8 @@ export const busOptions: BusOption[] = [
 
 export const busSums = [
   {
-    label: 'Airport to city centre',
-    bus: 'About €3 each to a bus stop in the centre, then a walk or a city taxi to your address.',
+    label: 'Skopje Airport to Skopje',
+    bus: 'About €3 each to a bus stop in Skopje, then a walk or a city taxi to your address.',
     us: `€${perPerson(airportPrice)} each with ${GROUP_SIZE} in the car, straight to your door, whenever you land.`,
   },
   {
@@ -248,25 +262,25 @@ export const taxiWins = [
   },
   {
     title: 'The official airport rank',
-    text: `At 1,500 denars it is about €${airportDifference} cheaper than our car to the centre. What you give up is a driver waiting with your name, a price in writing and a ride arranged before you land.`,
+    text: `At 1,500 denars ${rankComparedToUs}. What you give up is a driver waiting with your name, a price in writing and a ride arranged before you land.`,
   },
 ]
 
 export const whyUsFaqs = [
   {
     q: 'Is a taxi from Skopje Airport expensive?',
-    a: `The official airport taxi charges a fixed 1,500 denars, about €${OFFICIAL_AIRPORT_FARE_EUR}, to the city centre. It becomes expensive when you accept a ride from a driver who approaches you inside the terminal, because that price is whatever he decides to quote.`,
+    a: `The official airport taxi charges a fixed 1,500 denars, about €${OFFICIAL_AIRPORT_FARE_EUR}, to Skopje. It becomes expensive when you accept a ride from a driver who approaches you inside the terminal, because that price is whatever he decides to quote.`,
   },
   {
     q: 'Is a private transfer more expensive than a local taxi in Skopje?',
-    a: `To the city centre our price is €${airportPrice} per car, about €${airportDifference} more than the official rank. For that, your driver waits in arrivals with a name sign, tracks your flight and is paid in euros, pounds or dollars. On longer routes the price is fixed and listed before you book.`,
+    a: `From Skopje Airport to Skopje our price is €${airportPrice} per car, ${usComparedToRank}. For that price, your driver waits in arrivals with a name sign, tracks your flight and is paid in euros, pounds or dollars. On longer routes the price is fixed and listed before you book.`,
   },
   {
     q: 'How do I make sure I pay the normal fare in a local taxi in Skopje?',
     a: 'Use the official rank outside the terminal or a licensed city taxi with a visible meter, agree that the meter will run, and ignore drivers who approach you inside the airport or the bus station. Or book ahead, so the price is settled before you land.',
   },
   {
-    q: 'Is there a bus from Skopje Airport to the city centre?',
+    q: 'Is there a bus from Skopje Airport to Skopje?',
     a: 'Yes. Erak Transporter runs the official airport shuttle for 199 denars one way, about €3. It stops at the Holiday Inn, the Central Bus Station and Blvd. Aleksandar Makedonski, and runs seven to nine times a day on a timetable set around flights, so check the departures for the day you arrive.',
   },
   {

@@ -21,9 +21,9 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: 'Skopje Airport Taxi & Private Transfers €25 | Fixed Price 24/7',
+  title: 'Skopje Airport Taxi from €25 | Private Transfers 24/7',
   description:
-    'Book your Skopje Airport taxi online. Skopje to Ohrid €140, fixed prices to Skopje city center, Thessaloniki & Pristina. English-speaking drivers, flight tracking, 24/7.',
+    'Book your Skopje Airport taxi online. Skopje to Ohrid €140, fixed prices to Skopje, Thessaloniki & Pristina. English-speaking drivers, flight tracking, 24/7.',
   applicationName: site.name,
   robots: {
     index: true,
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
   openGraph: {
-    title: 'Skopje Airport Taxi & Private Transfers €25 | Fixed Price 24/7',
-    description: 'Book your Skopje Airport taxi online. Skopje to Ohrid €140, fixed prices to Skopje city center, Thessaloniki & Pristina. English-speaking drivers, flight tracking, 24/7.',
+    title: 'Skopje Airport Taxi from €25 | Private Transfers 24/7',
+    description: 'Book your Skopje Airport taxi online. Skopje to Ohrid €140, fixed prices to Skopje, Thessaloniki & Pristina. English-speaking drivers, flight tracking, 24/7.',
     url: '/',
     siteName: site.name,
     images: [DEFAULT_IMAGE],
@@ -61,8 +61,11 @@ export const metadata: Metadata = {
     'Uber alternative Skopje',
   ],
   icons: {
-    icon: '/icon.png',
-    apple: '/icon.png',
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: { url: '/apple-icon.png', sizes: '180x180' },
   },
 }
 

@@ -18,6 +18,7 @@ import { SnowBuildup } from '@/components/snow-buildup'
 import { site, tourList } from '@/lib/site'
 import { allTransfers } from '@/lib/transfers'
 import { countWord, skiFromPrice, skiSeason, skiTransfers } from '@/lib/ski-transfers'
+import { isChristmasSeason } from '@/lib/season'
 
 const NAMED_RESORTS = 4
 
@@ -31,7 +32,14 @@ const promises = [
 const entrance = (order: number) => ({ '--i': order }) as CSSProperties
 
 export function Hero() {
-  const transferOptions = allTransfers.map(({ slug, from, to, price }) => ({ slug, from, to, price }))
+  const transferOptions = allTransfers.map(({ slug, from, to, price, returnOf, templated }) => ({
+    slug,
+    from,
+    to,
+    price,
+    returnOf,
+    templated,
+  }))
   const tourOptions = tourList.map(({ slug, title, price }) => ({ slug, title, price }))
 
   return (
@@ -82,7 +90,7 @@ export function Hero() {
               className="rise-in mt-6 font-serif text-5xl font-normal leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl"
               style={entrance(1)}
             >
-              <span className="block text-balance">Skopje Airport Taxi</span>
+              <span className="block text-balance">Skopje Airport Taxi</span>{' '}
               <span className="mt-2 block pb-1 italic text-gold-gradient">& Private Transfers</span>
             </h1>
 
@@ -90,7 +98,7 @@ export function Hero() {
               className="rise-in mt-7 max-w-md text-pretty text-lg leading-relaxed text-foreground/85"
               style={entrance(2)}
             >
-              Fixed-price taxi from Skopje International Airport (SKP) to the city center, Ohrid,
+              Fixed-price taxi from Skopje International Airport (SKP) to Skopje, Ohrid,
               Pristina, Thessaloniki and, this winter, the ski resorts. 24/7, English-speaking local
               drivers.
             </p>
@@ -169,13 +177,15 @@ export function Hero() {
                 </span>
               </span>
             </Link>
-            <p className="flex flex-col gap-0.5 text-sm lg:items-end lg:text-right">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <TreePine className="size-4 text-festive-green" aria-hidden="true" />
-                Merry Christmas from Skopje
-              </span>
-              <span className="text-xs text-foreground/70">Fresh snow, clear plans, one fixed price.</span>
-            </p>
+            {isChristmasSeason() && (
+              <p className="flex flex-col gap-0.5 text-sm lg:items-end lg:text-right">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <TreePine className="size-4 text-festive-green" aria-hidden="true" />
+                  Merry Christmas from Skopje
+                </span>
+                <span className="text-xs text-foreground/70">Fresh snow, clear plans, one fixed price.</span>
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Tag, Users } from 'lucide-react'
 import { site, tourList, type Tour } from '@/lib/site'
-import { getGuideForTour } from '@/lib/guides'
+import { getGuidesForTour } from '@/lib/guides'
 import { MobileBookingBar } from '@/components/mobile-booking-bar'
 import { RouteSection } from '@/components/route-section'
 import { Itinerary } from '@/components/itinerary'
@@ -10,7 +10,7 @@ import { tourStops } from '@/lib/route-places'
 
 export function TourDetail({ tour }: { tour: Tour }) {
   const otherTours = tourList.filter((t) => t.slug !== tour.slug).slice(0, 3)
-  const guide = getGuideForTour(tour)
+  const guides = getGuidesForTour(tour)
 
   return (
     <article>
@@ -67,20 +67,28 @@ export function TourDetail({ tour }: { tour: Tour }) {
 
           <Itinerary steps={tour.itinerary} important={tour.important} />
 
-          {guide && (
+          {guides.length > 0 && (
             <section className="mt-10 rounded-2xl border border-gold/25 bg-gold/5 p-6">
               <h2 className="flex items-center gap-2 font-semibold text-foreground">
-                <BookOpen className="size-5 text-gold" aria-hidden="true" /> Travel guide
+                <BookOpen className="size-5 text-gold" aria-hidden="true" />{' '}
+                {guides.length > 1 ? 'Travel guides' : 'Travel guide'}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Still planning? Our guide covers distances, drive times and practical tips for this trip.
+                Still planning? Our {guides.length > 1 ? 'guides cover' : 'guide covers'} distances, drive times
+                and practical tips for this trip.
               </p>
-              <Link
-                href={`/guides/${guide.slug}`}
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4 transition hover:text-gold"
-              >
-                Read the guide: {guide.title} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-              </Link>
+              <ul className="mt-4 flex flex-col gap-3">
+                {guides.map((guide) => (
+                  <li key={guide.slug}>
+                    <Link
+                      href={`/guides/${guide.slug}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4 transition hover:text-gold"
+                    >
+                      Read the guide: {guide.title} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
         </div>

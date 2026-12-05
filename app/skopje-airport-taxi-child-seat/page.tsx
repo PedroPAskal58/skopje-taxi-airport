@@ -32,7 +32,7 @@ const faqs = [
 ]
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Skopje Airport Taxi with Child Seat | Free Child & Baby Seats',
+  title: 'Skopje Airport Taxi with Child Seat | Free Baby Seats',
   description:
     'Book a Skopje Airport taxi with a child or baby seat already fitted when you land. Seats are free. Just tell us your child’s age when you book.',
   path: PAGE_PATH,

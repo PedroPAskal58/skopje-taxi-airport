@@ -1,4 +1,5 @@
 import type { Transfer } from '@/lib/transfers'
+import { skiSeasonLabel } from '@/lib/season'
 
 export const SKI_TAG = 'Ski resort'
 
@@ -9,7 +10,7 @@ export type SkiTransfer = Transfer & {
   bestFor: string
 }
 
-export const skiSeason = 'Winter 2026/27'
+export const skiSeason = skiSeasonLabel()
 
 export const skiTransfers: SkiTransfer[] = [
   {
@@ -52,6 +53,12 @@ export const skiTransfers: SkiTransfer[] = [
       'Lift operation depends on snow and weather, so check with the resort before a day trip.',
       'Want to ski and be back in Skopje for dinner? Ask for a same-day return when you book.',
       'Tell us how many pairs of skis or boards you are bringing so we plan the space.',
+    ],
+    faqs: [
+      {
+        q: 'How do I book a Skopje to Popova Sapka taxi?',
+        a: 'Send us your date, pickup time and the number of skiers on WhatsApp or through the booking form. We confirm the fixed price for the car and your driver before you travel.',
+      },
     ],
   },
   {
@@ -313,11 +320,11 @@ export const skiTransfers: SkiTransfer[] = [
     to: 'Jahorina',
     resort: 'Jahorina Olympic Centre',
     country: 'Bosnia & Herzegovina',
-    driveMinutes: 390,
+    driveMinutes: 450,
     bestFor: 'Olympic pistes near Sarajevo',
     price: 330,
     distance: '~430 km',
-    duration: '~6h 30m',
+    duration: '~7h 30m',
     tag: SKI_TAG,
     image: '/images/ski-jahorina.webp',
     alt: 'Ski pistes winding through frost-covered spruce forest at Jahorina',
@@ -338,7 +345,7 @@ export const skiTransfers: SkiTransfer[] = [
       { title: 'Pickup — Skopje or Skopje Airport', text: 'Early departure recommended' },
       { title: 'North through Serbia', text: 'Border crossing and a first coffee stop' },
       { title: 'Into Bosnia & Herzegovina', text: 'Second border, then the mountain roads toward Sarajevo' },
-      { title: 'Drop-off — Jahorina', text: 'Around 6h 30m after leaving Skopje' },
+      { title: 'Drop-off — Jahorina', text: 'Around 7h 30m after leaving Skopje' },
     ],
     important:
       'This route crosses more than one border. A passport is required, and you should check entry rules for each country.',

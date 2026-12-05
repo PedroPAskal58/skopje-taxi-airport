@@ -6,19 +6,23 @@ import { MobileBookingBar } from '@/components/mobile-booking-bar'
 import { RouteSection } from '@/components/route-section'
 import { Itinerary } from '@/components/itinerary'
 import { getTransferTagStyle } from '@/lib/transfer-tags'
-import { hasPickupPointChoice } from '@/lib/transfers'
+import { getReverse, hasDropoffPointChoice, hasPickupPointChoice, writtenReturnTransfers } from '@/lib/transfers'
 import { PickupChoiceBadge, PickupChoiceCallout } from '@/components/pickup-choice-badge'
 import { isSkiTransfer, skiTransfers } from '@/lib/ski-transfers'
 import { getGuideForTransfer } from '@/lib/guides'
+import { transferDistanceKm, transferFaqs, transferHeading } from '@/lib/transfer-faqs'
 
 export function TransferDetail({ transfer }: { transfer: Transfer }) {
   const ski = isSkiTransfer(transfer)
-  const related: Transfer[] = ski ? skiTransfers : transfers
+  const reverse = getReverse(transfer)
+  const isReturn = Boolean(transfer.returnOf)
+  const related: Transfer[] = isReturn ? writtenReturnTransfers : ski ? skiTransfers : transfers
   const guide = getGuideForTransfer(transfer)
   const otherTransfers = related.filter((t) => t.slug !== transfer.slug).slice(0, 3)
   const listing = ski
     ? { href: '/ski-transfers', label: 'All ski transfers', more: 'More ski transfers' }
-    : { href: '/transfers', label: 'All transfers', more: 'More transfers' }
+    : { href: isReturn ? '/transfers#to-skopje' : '/transfers', label: 'All transfers', more: 'More transfers' }
+  const moreTitle = isReturn ? 'More transfers to Skopje' : listing.more
 
   return (
     <article>
@@ -45,12 +49,33 @@ export function TransferDetail({ transfer }: { transfer: Transfer }) {
             {transfer.tag}
           </span>
           <h1 className="mt-3 text-balance font-serif text-4xl font-semibold leading-tight text-foreground md:text-5xl">
-            {transfer.from} <span className="text-gold">to</span> {transfer.to}
-                {ski ? ' Ski Transfer' : ' Transfer'}
+            {transferHeading(transfer)}
           </h1>
           <p className="mt-3 max-w-2xl text-pretty leading-relaxed text-muted-foreground md:text-lg">
             {transfer.description}
           </p>
+          {reverse && (
+            <nav aria-label="Direction" className="mt-5 flex flex-wrap gap-2">
+              <span
+                aria-current="page"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground"
+              >
+                {transfer.from}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+                <span className="sr-only">to</span>
+                {transfer.to}
+              </span>
+              <Link
+                href={`/transfers/${reverse.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-4 py-2 text-sm font-semibold text-foreground ring-1 ring-border backdrop-blur transition hover:bg-background hover:ring-gold"
+              >
+                {reverse.from}
+                <ArrowRight className="size-3.5 text-gold" aria-hidden="true" />
+                <span className="sr-only">to</span>
+                {reverse.to}
+              </Link>
+            </nav>
+          )}
           {hasPickupPointChoice(transfer) && <PickupChoiceBadge className="mt-4 self-start" />}
         </div>
       </header>
@@ -68,6 +93,12 @@ export function TransferDetail({ transfer }: { transfer: Transfer }) {
           <section className="mt-10">
             <h2 className="font-serif text-2xl font-semibold text-foreground">About this ride</h2>
             <div className="mt-4 space-y-4 leading-relaxed text-muted-foreground">
+              <p>
+                <strong className="font-semibold text-foreground">
+                  {transfer.from} to {transfer.to} distance: {transferDistanceKm(transfer)}
+                </strong>{' '}
+                by road, roughly {transfer.duration.replace('~', '')} in the car.
+              </p>
               {transfer.about.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -109,14 +140,36 @@ export function TransferDetail({ transfer }: { transfer: Transfer }) {
               </Link>
             )}
           </section>
+
+          <section className="mt-10">
+            <h2 className="font-serif text-2xl font-semibold text-foreground">Questions people ask</h2>
+            <div className="mt-4 divide-y divide-border border-y border-border">
+              {transferFaqs(transfer).map((faq) => (
+                <details key={faq.q} className="group py-4">
+                  <summary className="cursor-pointer list-none font-medium text-foreground marker:hidden group-open:text-gold">
+                    {faq.q}
+                  </summary>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </div>
 
         <aside className="md:sticky md:top-24 md:self-start">
           <div id="detail-booking-card" className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Fixed price</p>
             <p className="mt-1 text-4xl font-semibold text-foreground">€{transfer.price}</p>
-            <p className="text-sm text-muted-foreground">per car, one way</p>
+            <p className="text-sm text-muted-foreground">
+              per car, one way{reverse && ' · same price both ways'}
+            </p>
             {hasPickupPointChoice(transfer) && <PickupChoiceCallout />}
+            {hasDropoffPointChoice(transfer) && (
+              <p className="mt-4 rounded-xl border border-gold/30 bg-gold/5 p-3 text-sm leading-relaxed text-muted-foreground">
+                <span className="font-medium text-foreground">Two drop-off options.</span> Skopje Airport or any
+                address in Skopje. Same price, choose when you book.
+              </p>
+            )}
             <Link
               href={`/reserve?transfer=${transfer.slug}`}
                 className="mt-5 flex items-center justify-center gap-1.5 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-gold-foreground shadow-sm transition hover:brightness-75"
@@ -131,13 +184,29 @@ export function TransferDetail({ transfer }: { transfer: Transfer }) {
             >
               Ask on WhatsApp
             </a>
+            {reverse && (
+              <div className="mt-5 border-t border-border pt-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Going the other way?
+                </p>
+                <Link
+                  href={`/transfers/${reverse.slug}`}
+                  className="mt-1.5 inline-flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-foreground underline underline-offset-4 transition hover:text-gold"
+                >
+                  {reverse.from}
+                  <ArrowRight className="size-3.5 shrink-0 text-gold" aria-hidden="true" />
+                  <span className="sr-only">to</span>
+                  {reverse.to} · €{reverse.price}
+                </Link>
+              </div>
+            )}
           </div>
         </aside>
       </div>
 
       <section className="border-t border-border bg-secondary/50">
         <div className="mx-auto max-w-4xl px-6 pb-32 pt-14 md:py-14">
-          <h2 className="font-serif text-2xl font-semibold text-foreground">{listing.more}</h2>
+          <h2 className="font-serif text-2xl font-semibold text-foreground">{moreTitle}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {otherTransfers.map((t) => (
               <Link

@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Wide and tall enough for a full-size notice. A phone held sideways is wide but short, so it stays compact. */
+@custom-variant roomy {
+  @media (min-width: 40rem) and (min-height: 40rem) {
+    @slot;
+  }
+}
+
 .booking-phone .PhoneInputInput { background: transparent; color: var(--foreground); min-width: 0; outline: none; }
 .booking-phone .PhoneInputCountrySelect { color: var(--foreground); background: var(--background); }
 .booking-phone .PhoneInputCountry { margin-right: 0.75rem; }
@@ -204,6 +211,11 @@
   html,
   body {
     overflow-x: clip;
+  }
+  /* A field scrolled into view by focus or by a validation message must land below the sticky header
+     with its label visible. SiteHeader publishes its measured height as --site-header-height. */
+  :where(input, select, textarea) {
+    scroll-margin-top: calc(var(--site-header-height, 4.5rem) + 3rem);
   }
 }
 

@@ -1,4 +1,6 @@
+import Link from 'next/link'
 import {
+  ArrowRight,
   BadgeEuro,
   Banknote,
   CalendarCheck,
@@ -22,7 +24,7 @@ import { LandingSteps } from '@/components/landing/landing-steps'
 import { LandingBenefits } from '@/components/landing/landing-benefits'
 import { LandingFaq } from '@/components/landing/landing-faq'
 import { transfers } from '@/lib/transfers'
-import { transferCountries, transferFaqs, transferFromPrice, transferRows } from '@/lib/transfers-page'
+import { toSkopjeRows, transferCountries, transferFaqs, transferFromPrice, transferRows } from '@/lib/transfers-page'
 
 export const transfersHeroImage = '/images/transfer-airport.webp'
 
@@ -43,7 +45,7 @@ export function TransfersHero() {
       eyebrowIcon={PlaneLanding}
       title="Private Transfers from Skopje"
       accent="& Skopje Airport"
-      description={`Door-to-door rides on ${transferRows.length} routes in ${transferCountries.length} countries: Skopje city, Ohrid, Pristina, Thessaloniki, Sofia, Tirana, Belgrade and more. One fixed price per car, from €${transferFromPrice}.`}
+      description={`Door-to-door rides on ${transferRows.length} routes in ${transferCountries.length} countries: Skopje, Ohrid, Pristina, Thessaloniki, Sofia, Tirana, Belgrade and more. One fixed price per car, from €${transferFromPrice}.`}
       included={['Meet & greet at arrivals', 'Flight tracking', 'Fixed price per car', 'Up to 4 passengers']}
       cta={{ href: '#transfers', label: 'See routes & prices' }}
       stats={[
@@ -78,7 +80,7 @@ export function TransfersIntro() {
       eyebrow="Land and go"
       title="Why Book a Private Transfer from Skopje?"
       paragraphs={[
-        'Skopje International Airport (SKP) sits about 21 km east of the city centre, and there is no Uber or Bolt in North Macedonia. With a pre-booked private transfer your driver is already in the arrivals hall with a name sign when you walk out, and the fare was agreed before you flew.',
+        'Skopje International Airport (SKP) sits about 21 km east of Skopje, and there is no Uber or Bolt in North Macedonia. With a pre-booked private transfer your driver is already in the arrivals hall with a name sign when you walk out, and the fare was agreed before you flew.',
         'From Skopje the whole region is within reach by road: Ohrid in about two and a half hours, Pristina in an hour and a half, Thessaloniki in three and Sofia in three and a half. We drive door to door, so there are no bus stations, no changes and no carrying bags between them.',
         'Every price on this page is for the whole car, one way, for up to four passengers. It is confirmed when you book, with no meters and no extra charge for luggage, night rides or flight delays.',
       ]}
@@ -121,8 +123,67 @@ export function TransfersPriceTable() {
         minutes: transfer.minutes,
         price: `€${transfer.price}`,
       }))}
-      footnote="Prices are one way, per car for up to 4 passengers, and confirmed when you book."
+      footnote="Prices are one way, per car for up to 4 passengers, and confirmed when you book. Every route runs in both directions at the same price."
     />
+  )
+}
+
+export function TransfersToSkopje() {
+  return (
+    <section id="to-skopje" aria-labelledby="to-skopje-title" className="scroll-mt-20 bg-background">
+      <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold uppercase tracking-wide text-gold">Both directions</p>
+          <h2
+            id="to-skopje-title"
+            className="mt-2 text-balance font-serif text-3xl font-semibold text-foreground md:text-4xl"
+          >
+            Coming to Skopje?
+          </h2>
+          <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
+            Every route also runs the other way, at the same price. We pick you up where you are and drop you
+            at Skopje Airport or at any address in Skopje.
+          </p>
+        </div>
+
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {toSkopjeRows.map((transfer) => (
+            <li
+              key={transfer.slug}
+              className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition hover:border-gold/40"
+            >
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/transfers/${transfer.slug}`}
+                  className="inline-flex flex-wrap items-center gap-x-1.5 font-semibold text-foreground underline-offset-4 transition hover:text-gold hover:underline"
+                >
+                  {transfer.from}
+                  <ArrowRight className="size-3.5 shrink-0 text-gold" aria-hidden="true" />
+                  <span className="sr-only">to</span>
+                  {transfer.to}
+                </Link>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {transfer.duration.replace('~', '')} · €{transfer.price} per car
+                </p>
+              </div>
+              <Link
+                href={`/reserve?transfer=${transfer.slug}`}
+                aria-label={`Book ${transfer.from} to ${transfer.to}`}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-gold/40 px-4 text-sm font-semibold text-gold transition-colors hover:bg-gold hover:text-gold-foreground"
+              >
+                Book
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+          Leaving Matka or a ski resort? Those rides run back to Skopje too, at the same price. Open the
+          route and switch the direction at the top of the booking form.
+        </p>
+      </div>
+    </section>
   )
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
@@ -70,8 +70,21 @@ export function SiteHeader() {
     } catch {}
   }, [])
 
+  const headerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--site-header-height', `${header.offsetHeight}px`))
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--site-header-height')
+    }
+  }, [])
+
   return (
-    <header className="sticky top-0 z-50">
+    <header ref={headerRef} className="sticky top-0 z-50">
       {introRun > 0 && <PlaneIntro key={introRun} onDone={endIntro} />}
       {/* Main nav */}
       <div className="border-b border-border bg-background/90 backdrop-blur">
@@ -166,12 +179,20 @@ export function SiteHeader() {
                                 {transfer.route}
                               </span>
                               <span className="text-xs text-muted-foreground">
-                                {transfer.duration} · from €{transfer.price}
+                                {transfer.duration} · €{transfer.price}
                               </span>
                             </span>
                           </Link>
                         ))}
                       </div>
+                      <Link
+                        href="/transfers#to-skopje"
+                        onClick={() => setTransfersOpen(false)}
+                        className="flex items-center gap-2 border-t border-border px-4 py-3 text-sm font-semibold text-foreground transition hover:bg-secondary"
+                      >
+                        <ArrowLeftRight className="size-4 shrink-0 text-gold" aria-hidden="true" />
+                        Coming to Skopje? Same price both ways
+                      </Link>
                     </div>
                   </div>
                 </div>

@@ -49,14 +49,14 @@ const fleet: Car[] = [
   {
     name: 'Premium Passenger Van',
     slug: 'van',
-    type: 'Group & Family Van',
+    type: 'Family & Luggage Van',
     seats: 'Up to 4 passengers',
     luggage: '6 bags',
     image: '/images/fleet-van.webp',
     alt: 'White compact passenger van',
     perks: [
-      'Comfortable seating for up to 4 passengers',
-      'Perfect for families, small groups and day tours',
+      'Seats up to 4, with twice the luggage space of our cars',
+      'Perfect for families, heavy luggage and day tours',
       'Reserve early to be first in line',
     ],
     status: 'coming-soon',
@@ -69,14 +69,22 @@ const includedForEveryRide = [
   'Air conditioning & spotless interior',
 ]
 
-export function Fleet({ headingLevel: Heading = 'h2' }: { headingLevel?: 'h1' | 'h2' }) {
+export function Fleet({
+  headingLevel: Heading = 'h2',
+  heading = 'Travel in Quiet Luxury',
+}: {
+  headingLevel?: 'h1' | 'h2'
+  heading?: string
+}) {
+  const CarHeading = Heading === 'h1' ? 'h2' : 'h3'
+
   return (
     <section id="fleet" className="relative border-y border-border bg-secondary/40">
       <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">The fleet</p>
-          <Heading className="mt-3 font-serif text-3xl font-semibold text-foreground md:text-4xl">
-            Travel in Quiet Luxury
+          <Heading className="mt-3 text-balance font-serif text-3xl font-semibold text-foreground md:text-4xl">
+            {heading}
           </Heading>
           <p className="mt-3 text-muted-foreground">
             A hand-picked vehicle, immaculately kept and driven by a professional. Every seat comes
@@ -99,6 +107,7 @@ export function Fleet({ headingLevel: Heading = 'h2' }: { headingLevel?: 'h1' | 
                     src={car.image || '/placeholder.svg'}
                     alt={car.alt}
                     fill
+                    sizes="(min-width: 768px) 448px, 100vw"
                     className={`object-cover transition duration-700 group-hover:scale-105 ${
                       soon ? 'opacity-40 grayscale' : ''
                     }`}
@@ -127,9 +136,9 @@ export function Fleet({ headingLevel: Heading = 'h2' }: { headingLevel?: 'h1' | 
                   <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                     {car.type}
                   </p>
-                  <h3 className="mt-1.5 font-serif text-2xl font-semibold text-foreground">
+                  <CarHeading className="mt-1.5 font-serif text-2xl font-semibold text-foreground">
                     {car.name}
-                  </h3>
+                  </CarHeading>
 
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">

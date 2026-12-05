@@ -65,11 +65,14 @@ function upsertCached(booking: BookingRecord) {
   return mutate(BOOKINGS_URL, (current: BookingRecord[] = []) => [...current.filter(item => item.id !== booking.id), booking].sort((a, b) => bookingEndsAt(a) - bookingEndsAt(b)), { revalidate: false })
 }
 
-export async function saveBooking(booking: BookingDetails & { id: string; key: string; title: string; car?: string; channel?: 'web' | 'whatsapp' }) {
+export async function saveBooking(
+  booking: BookingDetails & { id: string; key: string; title: string; car?: string; channel?: 'web' | 'whatsapp'; website?: string },
+  { celebrate = true }: { celebrate?: boolean } = {},
+) {
   const result = await createBooking(booking)
   if (result.error || !result.booking) throw new Error(result.error || 'Booking could not be saved.')
   await upsertCached(result.booking)
-  celebrateBooking()
+  if (celebrate) celebrateBooking()
   return result.booking
 }
 

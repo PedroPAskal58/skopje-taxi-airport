@@ -8,7 +8,7 @@ import { ContactMethods } from '@/components/contact-methods'
 import { ContactForm } from '@/components/contact-form'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Contact Skopje Airport Taxi – WhatsApp, Viber, Phone 24/7',
+  title: 'Contact Us: WhatsApp, Viber or Call a Driver in Skopje',
   description:
     'Contact Skopje Airport Taxi 24/7 by WhatsApp, Viber, phone or email. Ask about Skopje Airport transfers, Skopje to Ohrid prices and day tours.',
   path: '/contact',

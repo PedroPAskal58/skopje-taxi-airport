@@ -54,7 +54,7 @@ export const vehicles: Record<
   van: {
     slug: 'van',
     name: 'Premium Passenger Van',
-    type: 'Group & Family Van',
+    type: 'Family & Luggage Van',
     seats: 'Up to 4 passengers',
     luggage: '6 bags',
   },
@@ -83,6 +83,8 @@ export type Tour = {
   title: string
   metaTitle?: string
   description: string
+  /** Search-result summary. Falls back to `description`. The price is appended automatically. */
+  metaDescription?: string
   price: number
   duration: string
   pax: string
@@ -98,20 +100,23 @@ export const tours: Record<TourSlug, Tour> = {
   matka: {
     slug: 'matka',
     tag: 'Day Tour',
-    title: 'Vodno, Millennium Cross, Panteleimon & Matka Canyon',
+    title: 'Vodno Cable Car, St. Panteleimon & Matka Canyon Boat Tour',
+    metaTitle: 'Matka Canyon Boat Tour & Vodno Cable Car from Skopje',
     description:
-      'Cable car to the Millennium Cross, the 12th-century Byzantine Church of St. Panteleimon, then free time at the stunning Matka Canyon.',
+      'Ride the Vodno cable car to the Millennium Cross, see the 12th-century Church of St. Panteleimon, then take a Matka Canyon boat tour to Vrelo Cave.',
+    metaDescription:
+      'Private tour from Skopje: Vodno cable car to the Millennium Cross, St. Panteleimon church and a Matka Canyon boat ride.',
     price: 110,
     duration: '~7 hours',
     pax: 'Up to 4 passengers',
     image: '/images/tour-matka.webp',
     alt: 'Emerald green Matka Canyon with a boat on the water near Skopje',
     about:
-      'Just outside Skopje, Matka is one of the oldest canyons in the region and home to Vrelo Cave — one of the deepest underwater caves in Europe. You ride the cable car up Mount Vodno to the towering Millennium Cross, stop at the medieval Church of St. Panteleimon, then descend to the emerald waters of the canyon for a relaxed walk, optional boat ride and lunch by the lake.',
+      'Just outside Skopje, Matka is one of the oldest canyons in the region and home to Vrelo Cave — one of the deepest underwater caves in Europe. You ride the Skopje cable car up Mount Vodno to the towering Millennium Cross, stop at the medieval Church of St. Panteleimon, then descend to the emerald waters of the canyon for a relaxed walk, optional boat ride and lunch by the lake.',
     highlights: [
       'Cable car up Mount Vodno to the Millennium Cross',
       '12th-century Byzantine Church of St. Panteleimon',
-      'Free time at Matka Canyon — optional boat ride to Vrelo Cave',
+      'Free time at Matka Canyon, with an optional boat tour to Vrelo Cave',
       'Lakeside restaurants for a relaxed lunch',
     ],
     itinerary: [
@@ -128,16 +133,19 @@ export const tours: Record<TourSlug, Tour> = {
   stobi: {
     slug: 'stobi',
     tag: 'History Tour',
-    title: 'Ancient Macedonia — Stobi & Heraclea Lyncestis',
+    title: 'Stobi & Heraclea Lyncestis Archaeology Tour',
+    metaTitle: 'Stobi & Heraclea Lyncestis Day Tour from Skopje',
     description:
-      "Discover remarkable Roman and Macedonian heritage at two of the country's most impressive archaeological sites.",
+      'A private archaeology tour from Skopje to Stobi and Heraclea Lyncestis: Roman mosaics, basilicas and theatres, with a driver who waits at each site.',
+    metaDescription:
+      'Private archaeology tour from Skopje to Stobi and Heraclea Lyncestis: Roman mosaics, basilicas and theatres at your own pace.',
     price: 230,
     duration: '6–7 hours',
     pax: 'Up to 4 passengers',
     image: '/images/tour-stobi.webp',
     alt: 'Ancient Roman ruins and columns at the Stobi archaeological site',
     about:
-      'A full day through ancient Macedonia. Stobi was a thriving Roman city where you walk among mosaic floors, a preserved amphitheatre and early Christian basilicas. Then on to Heraclea Lyncestis near Bitola, founded by Philip II of Macedon, famous for its stunning floor mosaics and Roman theatre. A relaxed, story-rich day for anyone who loves history.',
+      'A full-day Macedonia archaeology tour. Stobi was a thriving Roman city where you walk among mosaic floors, a preserved amphitheatre and early Christian basilicas. Then on to Heraclea Lyncestis near Bitola, founded by Philip II of Macedon, famous for its stunning floor mosaics and Roman theatre. A relaxed, story-rich day for anyone who loves history.',
     highlights: [
       'Roman city of Stobi — mosaics, basilicas and amphitheatre',
       'Heraclea Lyncestis, founded by Philip II of Macedon',
@@ -159,8 +167,11 @@ export const tours: Record<TourSlug, Tour> = {
     slug: 'kokino',
     tag: 'Heritage Tour',
     title: 'Kokino Megalithic Observatory — Bronze Age Astronomy',
+    metaTitle: 'Kokino Observatory Day Trip from Skopje | Private Tour',
     description:
       "Visit one of the world's oldest astronomical observatories, ranked 4th by NASA — a breathtaking Bronze Age site 90 km from Skopje.",
+    metaDescription:
+      'Private half-day trip from Skopje to Kokino, a 3,800-year-old megalithic observatory ranked 4th in the world by NASA.',
     price: 120,
     duration: '4–5 hours',
     pax: 'Up to 4 passengers',
@@ -192,6 +203,8 @@ export const tours: Record<TourSlug, Tour> = {
     metaTitle: 'Ohrid Day Trip from Skopje | Private Tour with Driver',
     description:
       "Discover Ohrid's UNESCO heritage, Byzantine churches and one of Europe's oldest lakes on a fully private day trip with a professional driver.",
+    metaDescription:
+      "Private Ohrid day trip from Skopje: UNESCO old town, St. John at Kaneo, Samuel's Fortress and free time by the lake.",
     price: 200,
     duration: '10–12 hours',
     pax: 'Up to 4 passengers',
@@ -208,7 +221,7 @@ export const tours: Record<TourSlug, Tour> = {
     ],
     itinerary: [
       { title: 'Pickup — Your location in Skopje', text: 'Comfortable start from ~8:00 AM' },
-      { title: 'Scenic drive to Ohrid', text: 'Relaxed ~2h45 drive across North Macedonia' },
+      { title: 'Scenic drive to Ohrid', text: 'Relaxed ~2h 30m drive across North Macedonia' },
       { title: 'Ohrid Old Town & Bazaar', text: 'Cobbled streets, cafés and the lakeside promenade' },
       { title: 'Church of St. John at Kaneo', text: 'The iconic cliffside church above the lake' },
       { title: "Samuel's Fortress & Ancient Theatre", text: 'Panoramic views over Lake Ohrid' },
@@ -216,14 +229,17 @@ export const tours: Record<TourSlug, Tour> = {
       { title: 'Drop-off — Return to Skopje', text: 'Arrives back in the evening' },
     ],
     important:
-      'A full-day trip (~10–12 hours), about 2h45 drive each way. No tour guide — private driver transportation only.',
+      'A full-day trip (~10–12 hours), about 2h 30m drive each way. No tour guide — private driver transportation only.',
   },
   'matka-village-panteleimon': {
     slug: 'matka-village-panteleimon',
     tag: 'Day Tour',
     title: 'Matka Canyon & Macedonian Village, Saint Panteleimon',
+    metaTitle: 'Matka Canyon, Village & St. Panteleimon Tour from Skopje',
     description:
       'The 12th-century Church of St. Panteleimon, an authentic Macedonian village, and free time at the stunning Matka Canyon.',
+    metaDescription:
+      'Private tour from Skopje to the 12th-century Church of St. Panteleimon, the village of Gorno Nerezi and Matka Canyon.',
     price: 80,
     duration: '~5 hours',
     pax: 'Up to 4 passengers',
@@ -253,13 +269,15 @@ export const tours: Record<TourSlug, Tour> = {
     title: 'Matka Canyon Day Trip from Skopje (Self-Guided)',
     description:
       'A short drive to Matka Canyon for a scenic boat ride to Vrelo Cave and relaxed time by the lake.',
+    metaDescription:
+      'Private Matka Canyon trip from Skopje: boat ride to Vrelo Cave and free time by the lake while your driver waits.',
     price: 60,
     duration: '~3 hours',
     pax: 'Up to 4 passengers',
     image: '/images/tour-matka-boat.webp',
     alt: 'Boat approaching a cave entrance on emerald water in Matka Canyon',
     about:
-      'The quickest way to see Matka. Your driver takes you the 25-minute drive from Skopje, waits while you explore at your own pace, then brings you straight back. Take the boat to Vrelo Cave with its stalactite halls, walk the cliffside trail to St. Andrew\u2019s Monastery, or simply sit with a drink on the water.',
+      'The quickest Matka Canyon tour from Skopje. Your driver takes you the 25-minute drive from Skopje, waits while you explore at your own pace, then brings you straight back. Take the boat to Vrelo Cave with its stalactite halls, walk the cliffside trail to St. Andrew\u2019s Monastery, or simply sit with a drink on the water.',
     highlights: [
       'Only 25 minutes from Skopje',
       'Boat ride into Vrelo Cave',
@@ -282,6 +300,8 @@ export const tours: Record<TourSlug, Tour> = {
     title: 'Kosovo Day Trip from Skopje: Pristina & Prizren',
     description:
       'A full private day trip to Kosovo — free time to explore the capital Pristina and the beautiful Ottoman old town of Prizren.',
+    metaDescription:
+      'Private Kosovo day trip from Skopje with free time in the capital Pristina and the Ottoman old town of Prizren, door to door.',
     price: 180,
     duration: '8–10 hours',
     pax: 'Up to 4 passengers',
@@ -309,8 +329,11 @@ export const tours: Record<TourSlug, Tour> = {
     slug: 'bigorski-mavrovo-naum',
     tag: 'Day Tour',
     title: 'Bigorski Monastery, Mavrovo – St. Nicholas & Ohrid St. Naum',
+    metaTitle: 'Mavrovo, Bigorski Monastery & St. Naum Day Tour from Skopje',
     description:
       'A full private day west: Mavrovo Lake and its submerged church, the stunning Bigorski Monastery, and St. Naum on Lake Ohrid.',
+    metaDescription:
+      'Private day tour from Skopje to Mavrovo Lake and its submerged church, Bigorski Monastery and St. Naum on Lake Ohrid.',
     price: 240,
     duration: '~12 hours',
     pax: 'Up to 4 passengers',
@@ -337,9 +360,12 @@ export const tours: Record<TourSlug, Tour> = {
   'tetovo-ohrid-bitola': {
     slug: 'tetovo-ohrid-bitola',
     tag: 'Full-Day Tour',
-    title: 'Skopje to Tetovo, Ohrid & Bitola | Full-Day Tour',
+    title: 'Tetovo, Ohrid & Bitola Full-Day Tour from Skopje',
+    metaTitle: 'Skopje to Tetovo, Ohrid & Bitola | Full-Day Private Tour',
     description:
       "The famous Painted Mosque of Tetovo, free time in UNESCO Ohrid, and an evening stroll down Bitola's Shirok Sokak.",
+    metaDescription:
+      "Full-day private tour from Skopje: the Painted Mosque of Tetovo, UNESCO Ohrid and an evening on Bitola's Shirok Sokak.",
     price: 240,
     duration: '~12 hours',
     pax: 'Up to 4 passengers',
@@ -366,9 +392,12 @@ export const tours: Record<TourSlug, Tour> = {
   'tetovo-ohrid-naum': {
     slug: 'tetovo-ohrid-naum',
     tag: 'Full-Day Tour',
-    title: 'Skopje to Tetovo, Ohrid & Saint Naum | Full-Day Tour',
+    title: 'Tetovo, Ohrid & Saint Naum Full-Day Tour from Skopje',
+    metaTitle: 'Skopje to Tetovo, Ohrid & Saint Naum | Full-Day Private Tour',
     description:
       'The Painted Mosque of Tetovo, UNESCO Ohrid old town, and the crystal springs of Saint Naum Monastery.',
+    metaDescription:
+      'Full-day private tour from Skopje: the Painted Mosque of Tetovo, Ohrid old town and the springs of Saint Naum Monastery.',
     price: 240,
     duration: '~12 hours',
     pax: 'Up to 4 passengers',

@@ -33,7 +33,7 @@ export const metadata: Metadata = pageMetadata({
 const questions = [
   {
     q: 'Is there Uber in Skopje?',
-    a: 'No. Uber does not operate in Skopje or anywhere in North Macedonia, so you cannot order an Uber from Skopje Airport or the city center. The easiest alternative is to pre-book a private transfer with a fixed price.',
+    a: 'No. Uber does not operate in Skopje or anywhere in North Macedonia, so you cannot order an Uber from Skopje Airport or anywhere in Skopje. The easiest alternative is to pre-book a private transfer with a fixed price.',
   },
   {
     q: 'Is there Bolt in Skopje?',
@@ -62,7 +62,7 @@ const questions = [
 ]
 
 const fares = [
-  { slug: 'skopje-airport-city', label: 'Skopje Airport to Skopje city center' },
+  { slug: 'skopje-airport-city', label: 'Skopje Airport to Skopje' },
   { slug: 'skopje-airport-matka', label: 'Skopje Airport to Matka Canyon' },
   { slug: 'skopje-pristina', label: 'Skopje to Pristina' },
   { slug: 'skopje-ohrid', label: 'Skopje to Ohrid' },
@@ -159,6 +159,15 @@ export default function UberSkopjePage() {
                 </li>
               ))}
             </ol>
+
+            <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">
+              Bolt in Skopje
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
+              Bolt is not available in Skopje either. If you searched for Bolt Skopje hoping to order a car,
+              the app will show no cars here, the same as Uber. People who use Bolt at home usually switch to
+              a local taxi app or book a driver ahead.
+            </p>
 
             <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">
               Taxi apps that work in Skopje

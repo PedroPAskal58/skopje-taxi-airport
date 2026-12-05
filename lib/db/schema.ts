@@ -26,6 +26,7 @@ export const bookings = pgTable('bookings', {
   revision: integer('revision').notNull().default(1),
   channel: text('channel').notNull().default('web'),
   whatsappSentAt: timestamp('whatsapp_sent_at', { withTimezone: true }),
+  senderHash: text('sender_hash').notNull().default(''),
 })
 
 export const contactMessages = pgTable('contact_messages', {

@@ -9,6 +9,7 @@ import { TripCarPicker } from '@/components/trip-car-picker'
 import { TripRideCard } from '@/components/trip-ride-card'
 import { validateBookingDetails } from '@/lib/booking-validation'
 import { ChildSeatField } from '@/components/child-seat-field'
+import { BookingHoneypot } from '@/components/booking-honeypot'
 import { describeChildSeats } from '@/lib/child-seats'
 import { saveBooking, trackWhatsAppOpened } from '@/lib/booking-memory'
 import { site, vehicles, type VehicleSlug } from '@/lib/site'
@@ -31,6 +32,7 @@ export function TripBuilder({ childSeat = false }: { childSeat?: boolean }) {
   const [error, setError] = useState('')
   const [savedId, setSavedId] = useState('')
   const requestId = useRef<string | null>(null)
+  const honeypot = useRef<HTMLInputElement>(null)
 
   const problems = rides.map(ride => rideProblem(ride))
   const ridesReady = problems.every(p => !p)
@@ -97,6 +99,7 @@ export function TripBuilder({ childSeat = false }: { childSeat?: boolean }) {
         key: 'trip:custom',
         title: `Custom trip · ${rides.length} ${rides.length === 1 ? 'ride' : 'rides'}`,
         car: car ?? undefined,
+        website: honeypot.current?.value ?? '',
       })
       setSavedId(booking.id)
     } catch (err) {
@@ -303,6 +306,7 @@ export function TripBuilder({ childSeat = false }: { childSeat?: boolean }) {
                       </Field>
                     </div>
                     <div className="flex flex-col gap-3 sm:col-span-2">
+                      <BookingHoneypot ref={honeypot} />
                       {error && <p role="alert" className="text-sm text-gold">{error}</p>}
                       <Button type="submit" disabled={saving} aria-busy={saving} className="w-full bg-gold text-gold-foreground hover:bg-gold/90">
                         {saving ? 'Sending request…' : 'Get my free quote'}

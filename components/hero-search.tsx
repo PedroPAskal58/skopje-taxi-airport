@@ -2,16 +2,58 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, ChevronDown, Compass, MapPin, PlaneLanding, ShieldCheck } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUpDown,
+  ChevronDown,
+  Compass,
+  MapPin,
+  PlaneLanding,
+  ShieldCheck,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-type TransferOption = { slug: string; from: string; to: string; price: number }
+type TransferOption = {
+  slug: string
+  from: string
+  to: string
+  price: number
+  returnOf?: string
+  templated?: boolean
+}
 type TourOption = { slug: string; title: string; price: number }
 
 type Mode = 'transfer' | 'tour'
 
+const AIRPORT = 'Skopje Airport'
+const SKOPJE = 'Skopje'
+const fromSkopje = [AIRPORT, SKOPJE]
+
+// "Skopje" and "Skopje City" are the same place to a visitor, so they share one pickup.
+function pickupOf(transfer: Pick<TransferOption, 'from'>) {
+  return transfer.from === 'Skopje City' ? SKOPJE : transfer.from
+}
+
+// Every ride from Skopje can also start at the airport for the same price.
+function startsFrom(transfer: Pick<TransferOption, 'from' | 'to'>, pickup: string) {
+  return pickupOf(transfer) === pickup || (pickup === AIRPORT && transfer.from === SKOPJE && transfer.to !== AIRPORT)
+}
+
+function pickupLabel(pickup: string) {
+  if (pickup === AIRPORT) return 'Skopje Airport (SKP)'
+  if (pickup === SKOPJE) return 'Skopje'
+  return pickup
+}
+
+function destinationLabel(transfer: Pick<TransferOption, 'from' | 'to'>) {
+  if (transfer.to === SKOPJE && transfer.from !== AIRPORT) return 'Skopje (city or airport)'
+  if (transfer.to === AIRPORT) return 'Skopje Airport (SKP)'
+  return transfer.to
+}
+
 const selectClass =
-  'w-full cursor-pointer appearance-none truncate bg-transparent pr-8 text-base font-medium text-foreground outline-none [&>option]:bg-card [&>option]:text-foreground'
+  'w-full cursor-pointer appearance-none truncate bg-transparent pr-8 text-base font-medium text-foreground outline-none [&>option]:bg-card [&>option]:text-foreground [&>optgroup]:bg-card [&>optgroup]:text-foreground'
 
 function Field({
   id,
@@ -45,25 +87,52 @@ export function HeroSearch({ transfers, tours }: { transfers: TransferOption[]; 
   const router = useRouter()
   const [mode, setMode] = useState<Mode>('transfer')
 
-  const pickups = useMemo(() => Array.from(new Set(transfers.map((t) => t.from))), [transfers])
-  const [from, setFrom] = useState(pickups[0] ?? '')
-  const destinations = useMemo(() => transfers.filter((t) => t.from === from), [transfers, from])
-  const [transferSlug, setTransferSlug] = useState(destinations[0]?.slug ?? '')
+  const [from, setFrom] = useState(AIRPORT)
+  const [skopjePickup, setSkopjePickup] = useState(AIRPORT)
+  const [transferSlug, setTransferSlug] = useState(
+    () => transfers.find((t) => pickupOf(t) === AIRPORT)?.slug ?? '',
+  )
   const [tourSlug, setTourSlug] = useState(tours[0]?.slug ?? '')
 
+  // Routes without their own page are reachable through the swap button, not the lists.
+  const toSkopjePickups = useMemo(() => {
+    const written = transfers.filter((t) => t.returnOf && !t.templated).map(pickupOf)
+    return Array.from(new Set([...written, from])).filter((pickup) => !fromSkopje.includes(pickup))
+  }, [transfers, from])
+  const destinations = useMemo(
+    () => transfers.filter((t) => startsFrom(t, from) && (!t.templated || t.slug === transferSlug)),
+    [transfers, from, transferSlug],
+  )
+
   const selectedTransfer = transfers.find((t) => t.slug === transferSlug)
+  const airportStart = from === AIRPORT && selectedTransfer?.from === SKOPJE && selectedTransfer.to !== AIRPORT
+  const reverse = selectedTransfer
+    ? transfers.find((t) =>
+        selectedTransfer.returnOf ? t.slug === selectedTransfer.returnOf : t.returnOf === selectedTransfer.slug,
+      )
+    : undefined
   const selectedTour = tours.find((t) => t.slug === tourSlug)
 
   function handlePickupChange(value: string) {
     setFrom(value)
-    const first = transfers.find((t) => t.from === value)
-    setTransferSlug(first?.slug ?? '')
+    if (fromSkopje.includes(value)) setSkopjePickup(value)
+    if (selectedTransfer && startsFrom(selectedTransfer, value)) return
+    const first = transfers.find((t) => startsFrom(t, value) && !t.templated)
+    setTransferSlug(first?.slug ?? 'custom')
+  }
+
+  function swapDirection() {
+    if (!reverse) return
+    const canStartAtAirport = reverse.from === SKOPJE && reverse.to !== AIRPORT
+    setFrom(canStartAtAirport ? skopjePickup : pickupOf(reverse))
+    setTransferSlug(reverse.slug)
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (mode === 'transfer') {
-      router.push(`/reserve?transfer=${encodeURIComponent(transferSlug || 'custom')}`)
+      const pickup = airportStart ? '&pickup=airport' : ''
+      router.push(`/reserve?transfer=${encodeURIComponent(transferSlug || 'custom')}${pickup}`)
     } else {
       router.push(`/reserve?tour=${encodeURIComponent(tourSlug || 'custom')}`)
     }
@@ -120,13 +189,39 @@ export function HeroSearch({ transfers, tours }: { transfers: TransferOption[]; 
                 onChange={(e) => handlePickupChange(e.target.value)}
                 className={selectClass}
               >
-                {pickups.map((p) => (
-                  <option key={p} value={p}>
-                    {p === 'Skopje Airport' ? 'Skopje Airport (SKP)' : p}
-                  </option>
-                ))}
+                <optgroup label="From Skopje">
+                  {fromSkopje.map((pickup) => (
+                    <option key={pickup} value={pickup}>
+                      {pickupLabel(pickup)}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="To Skopje from…">
+                  {toSkopjePickups.map((pickup) => (
+                    <option key={pickup} value={pickup}>
+                      {pickup}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </Field>
+            <div className="flex items-center justify-center px-5 py-2 md:px-2 md:py-0">
+              <button
+                type="button"
+                onClick={swapDirection}
+                disabled={!reverse}
+                aria-label={
+                  reverse
+                    ? `Swap direction to ${reverse.from} to ${reverse.to}`
+                    : 'Swap pickup and destination'
+                }
+                title="Swap direction"
+                className="inline-flex size-10 items-center justify-center rounded-full border border-border text-foreground transition hover:border-gold hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ArrowUpDown className="size-4 md:hidden" aria-hidden="true" />
+                <ArrowLeftRight className="hidden size-4 md:block" aria-hidden="true" />
+              </button>
+            </div>
             <Field id="hero-destination" label="Where to?" icon={MapPin}>
               <select
                 id="hero-destination"
@@ -136,7 +231,7 @@ export function HeroSearch({ transfers, tours }: { transfers: TransferOption[]; 
               >
                 {destinations.map((t) => (
                   <option key={t.slug} value={t.slug}>
-                    {t.to}
+                    {destinationLabel(t)}
                   </option>
                 ))}
                 <option value="custom">Somewhere else</option>
@@ -174,10 +269,10 @@ export function HeroSearch({ transfers, tours }: { transfers: TransferOption[]; 
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/40 px-5 py-3 text-xs text-muted-foreground">
         <span>No prepayment needed. Just a little planning.</span>
-        <span>
+        <span aria-live="polite">
           {mode === 'transfer'
             ? selectedTransfer
-              ? <>{selectedTransfer.from} to {selectedTransfer.to} <strong className="text-foreground">from €{selectedTransfer.price}</strong> / car</>
+              ? <>{airportStart ? AIRPORT : selectedTransfer.from} to {selectedTransfer.to} <strong className="text-foreground">€{selectedTransfer.price}</strong> / car · same price both ways</>
               : 'We quote custom routes with a fixed price'
             : selectedTour
               ? <>This tour <strong className="text-foreground">from €{selectedTour.price}</strong></>

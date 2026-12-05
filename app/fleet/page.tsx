@@ -8,7 +8,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { JsonLd } from '@/components/json-ld'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Our Fleet – Sedans, SUVs & Vans | Skopje Airport Taxi',
+  title: 'Our Fleet: Comfort Sedan & SUV | Skopje Airport Taxi',
   description:
     'Clean, air-conditioned sedan and SUV for Skopje Airport transfers and trips to Ohrid, Pristina and Thessaloniki. Professional drivers, fixed prices per car.',
   path: '/fleet',
@@ -25,7 +25,7 @@ export default function FleetPage() {
       <JsonLd data={structuredData} />
       <SiteHeader />
       <main>
-        <Fleet headingLevel="h1" />
+        <Fleet headingLevel="h1" heading="Our Fleet for Skopje Airport Transfers & Day Tours" />
         <Comfort />
         <BookingCta />
       </main>

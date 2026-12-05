@@ -6,7 +6,7 @@ import { BookingFlow } from '@/components/booking-flow'
 import { vehicles, type VehicleSlug } from '@/lib/site'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Book a Skopje Airport Taxi or Transfer | Fixed Price, 24/7',
+  title: 'Book a Taxi in Skopje | Airport Pickup or Day Trip',
   description:
     'Book your Skopje Airport taxi, Skopje to Ohrid transfer (€140) or private day tour in minutes. Fixed price per car, fast WhatsApp confirmation, no prepayment.',
   path: '/book',

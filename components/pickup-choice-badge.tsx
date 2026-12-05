@@ -34,7 +34,7 @@ export function PickupChoiceCallout() {
             <Building2 className="size-4" aria-hidden="true" />
           </span>
           <span className="leading-tight text-muted-foreground">
-            <span className="block font-medium text-foreground">Skopje City</span>
+            <span className="block font-medium text-foreground">Skopje</span>
             From your hotel or address
           </span>
         </li>

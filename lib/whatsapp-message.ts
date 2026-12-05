@@ -39,6 +39,50 @@ export function buildCustomerMessage({
   return lines.join('\n')
 }
 
+type RoundTripLeg = { label: string; title: string; details: Detail[]; bookingId?: string }
+
+// One message for both legs, so the driver sees they belong together.
+export function buildRoundTripMessage({
+  intro,
+  legs,
+  shared,
+  name,
+  phone,
+}: {
+  intro: string
+  legs: RoundTripLeg[]
+  shared: Detail[]
+  name: string
+  phone: string
+}) {
+  const origin = typeof window !== 'undefined' ? window.location.origin : site.url
+  const bullets = (details: Detail[]) =>
+    details.filter(([, value]) => value && value.trim()).map(([label, value]) => `• ${label}: ${value!.trim()}`)
+  const lines = [`Hi! ${intro}`, '']
+
+  for (const leg of legs) {
+    lines.push(`${leg.label}: ${leg.title}`, ...bullets(leg.details))
+    if (leg.bookingId) {
+      lines.push(`• Booking reference: ${leg.bookingId}`, `• My booking: ${origin}/bookings/${leg.bookingId}`)
+    }
+    lines.push('')
+  }
+
+  const both = bullets(shared)
+  if (both.length) lines.push('For both rides:', ...both, '')
+
+  const who = [name.trim() && `My name is ${name.trim()}`, phone.trim() && `you can reach me on ${phone.trim()}`]
+    .filter(Boolean)
+    .join(' and ')
+  if (who) lines.push(`${who[0].toUpperCase()}${who.slice(1)}.`, '')
+
+  lines.push('Could you please confirm availability for both rides? Thank you!')
+  if (legs.some((leg) => leg.bookingId)) {
+    lines.push('', '(Sent from the booking form – please send without editing. To change a time, reply after sending and it will be updated on the site.)')
+  }
+  return lines.join('\n')
+}
+
 function buildCancellationText(booking: BookingRecord) {
   const origin = typeof window !== 'undefined' ? window.location.origin : site.url
   return [

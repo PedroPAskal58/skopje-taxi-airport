@@ -1,12 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   serverExternalPackages: ['pg', 'drizzle-orm'],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  images: {
-    unoptimized: true,
-  },
   async redirects() {
     return [
       { source: '/tours/autumn-mavrovo', destination: '/tours', permanent: true },

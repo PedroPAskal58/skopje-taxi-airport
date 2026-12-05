@@ -29,14 +29,20 @@ const reviews = [
   },
 ]
 
-export function Reviews({ headingLevel: Heading = 'h2' }: { headingLevel?: 'h1' | 'h2' }) {
+export function Reviews({
+  headingLevel: Heading = 'h2',
+  heading = 'Loved by Travellers',
+}: {
+  headingLevel?: 'h1' | 'h2'
+  heading?: string
+}) {
   return (
     <section id="reviews" className="border-y border-border bg-secondary/50">
       <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-gold">Reviews</p>
-          <Heading className="mt-2 font-serif text-3xl font-semibold text-foreground md:text-4xl">
-            Loved by Travellers
+          <Heading className="mt-2 text-balance font-serif text-3xl font-semibold text-foreground md:text-4xl">
+            {heading}
           </Heading>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2">
             <span className="flex">

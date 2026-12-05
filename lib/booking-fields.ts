@@ -1,4 +1,4 @@
-import { getTransfer, hasLockedAirportPickup } from '@/lib/transfers'
+import { getTransfer, hasDropoffPointChoice, hasLockedAirportPickup } from '@/lib/transfers'
 import type { BookingRecord } from '@/lib/booking-validation'
 
 export type BookingFieldRules = {
@@ -21,7 +21,7 @@ export function getBookingFieldRules(booking: Pick<BookingRecord, 'key'>): Booki
     isTour,
     showDropoff: !isTour || isCustomTour,
     dropoffLabel: isCustomTour ? 'Destination' : 'Drop-off',
-    dropoffLocked: Boolean(fixedTransfer),
+    dropoffLocked: Boolean(fixedTransfer) && !hasDropoffPointChoice(fixedTransfer),
     pickupLabel: isTour ? 'Pickup / hotel' : 'Pickup',
     pickupLocked: hasLockedAirportPickup(fixedTransfer),
     showFlight: !isTour,

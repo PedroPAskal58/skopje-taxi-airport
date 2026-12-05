@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { TourDetail } from '@/components/tour-detail'
+import { JsonLd } from '@/components/json-ld'
 import { site, tourList, tours, type TourSlug } from '@/lib/site'
-import { fitTitle, pageMetadata } from '@/lib/seo'
+import { breadcrumbList, fitDescription, fitTitle, pageMetadata } from '@/lib/seo'
+import { businessRef } from '@/lib/structured-data'
 
 function getTour(slug: string) {
   return slug in tours ? tours[slug as TourSlug] : undefined
@@ -30,43 +32,48 @@ export async function generateMetadata({
         tour.title.includes('Skopje') ? tour.title : `${tour.title} | Skopje Tour`,
         tour.title,
       ),
-    description: tour.description,
+    description: fitDescription(
+      tour.metaDescription ?? tour.description,
+      `€${tour.price} per car, ${tour.pax.toLowerCase()}.`,
+    ),
     path: `/tours/${tour.slug}`,
     image: { url: tour.image, alt: tour.alt },
   })
 }
 
 function tourJsonLd(tour: NonNullable<ReturnType<typeof getTour>>) {
+  const path = `/tours/${tour.slug}`
+  const url = `${site.url}${path}`
+
   return {
     '@context': 'https://schema.org',
-    '@type': 'TouristTrip',
-    name: tour.title,
-    description: tour.description,
-    image: `${site.url}${tour.image}`,
-    url: `${site.url}/tours/${tour.slug}`,
-    touristType: 'Private tour',
-    itinerary: {
-      '@type': 'ItemList',
-      itemListElement: tour.itinerary.map((stop, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: stop.title,
-      })),
-    },
-    offers: {
-      '@type': 'Offer',
-      price: tour.price,
-      priceCurrency: 'EUR',
-      availability: 'https://schema.org/InStock',
-      url: `${site.url}/tours/${tour.slug}`,
-    },
-    provider: {
-      '@type': 'LocalBusiness',
-      name: site.name,
-      telephone: site.phoneDisplay,
-      email: site.email,
-      url: site.url,
-    },
+    '@graph': [
+      breadcrumbList({ name: 'Tours', path: '/tours' }, { name: tour.title, path }),
+      {
+        '@type': 'TouristTrip',
+        name: tour.title,
+        description: tour.description,
+        image: `${site.url}${tour.image}`,
+        url,
+        touristType: 'Private tour',
+        itinerary: {
+          '@type': 'ItemList',
+          itemListElement: tour.itinerary.map((stop, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: stop.title,
+          })),
+        },
+        offers: {
+          '@type': 'Offer',
+          price: tour.price,
+          priceCurrency: 'EUR',
+          availability: 'https://schema.org/InStock',
+          url,
+        },
+        provider: businessRef,
+      },
+    ],
   }
 }
 
@@ -79,12 +86,7 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
     <>
       <SiteHeader />
       <main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(tourJsonLd(tour)).replace(/</g, '\\u003c'),
-          }}
-        />
+        <JsonLd data={tourJsonLd(tour)} />
         <TourDetail tour={tour} />
       </main>
       <SiteFooter />

@@ -24,7 +24,7 @@ export default function ReviewsPage() {
       <JsonLd data={structuredData} />
       <SiteHeader />
       <main>
-        <Reviews headingLevel="h1" />
+        <Reviews headingLevel="h1" heading="Skopje Airport Taxi Reviews" />
         <BookingCta />
       </main>
       <SiteFooter />

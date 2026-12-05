@@ -5,6 +5,7 @@ import { BookingPhoneField } from '@/components/booking-phone-field'
 import { BookingScheduleFields } from '@/components/booking-schedule-fields'
 import { validateBookingDetails } from '@/lib/booking-validation'
 import { ChildSeatField } from '@/components/child-seat-field'
+import { BookingHoneypot } from '@/components/booking-honeypot'
 import { describeChildSeats } from '@/lib/child-seats'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -24,18 +25,30 @@ import {
   ArrowLeftRight,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { site, vehicles, tourList, allTransfers as transfers, type VehicleSlug } from '@/lib/site'
+import { site, vehicles, tourList, type VehicleSlug } from '@/lib/site'
 import { buildCustomerMessage } from '@/lib/whatsapp-message'
 import { saveBooking } from '@/lib/booking-memory'
 import { BookingCountdownPreview } from '@/components/booking-countdown-preview'
 import { PickupPointChoice } from '@/components/pickup-point-choice'
+import { DirectionSwitch } from '@/components/direction-switch'
+import { skiTransfers } from '@/lib/ski-transfers'
 import {
+  dropoffPointLabels,
+  endsAtSkopjeAirport,
+  getTransfer,
+  hasDropoffPointChoice,
   hasPickupPointChoice,
   hasLockedAirportPickup,
+  pickupArea,
   pickupPointLabels,
   SKOPJE_AIRPORT_PICKUP,
+  transfers as forwardTransfers,
   type PickupPoint,
+  type Transfer,
 } from '@/lib/transfers'
+
+// One entry per route. The direction is chosen on the details step.
+const transfers: Transfer[] = [...forwardTransfers, ...skiTransfers]
 
 const vehicleImages: Record<VehicleSlug, string> = {
   mondeo: '/images/fleet-mondeo.webp',
@@ -60,6 +73,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const requestId = useRef<string | null>(null)
+  const honeypot = useRef<HTMLInputElement>(null)
 
   const [form, setForm] = useState({
     name: '',
@@ -81,12 +95,20 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
   }
 
   const selectedTour = tourSlug ? tourList.find((t) => t.slug === tourSlug) : undefined
-  const selectedTransfer = transferSlug ? transfers.find((t) => t.slug === transferSlug) : undefined
+  const selectedTransfer = transferSlug ? getTransfer(transferSlug) : undefined
   const car = chosenCar ? vehicles[chosenCar] : undefined
   const [pickupPoint, setPickupPoint] = useState<PickupPoint>('city')
-  const showPickupChoice = serviceType === 'transfer' && hasPickupPointChoice(selectedTransfer)
+  const [dropoffPoint, setDropoffPoint] = useState<PickupPoint>('city')
+  const isTransferBooking = serviceType === 'transfer'
+  const showPickupChoice = isTransferBooking && hasPickupPointChoice(selectedTransfer)
   const airportPickup = showPickupChoice && pickupPoint === 'airport'
-  const pickupLocked = serviceType === 'transfer' && hasLockedAirportPickup(selectedTransfer)
+  const pickupLocked = isTransferBooking && hasLockedAirportPickup(selectedTransfer)
+  const showDropoffChoice = isTransferBooking && hasDropoffPointChoice(selectedTransfer)
+  const airportDropoff = showDropoffChoice
+    ? dropoffPoint === 'airport'
+    : isTransferBooking && endsAtSkopjeAirport(selectedTransfer)
+  const flightLabel = airportDropoff ? 'Departure flight' : 'Flight number'
+  const transferDropoff = showDropoffChoice ? form.dropoff : selectedTransfer?.to ?? form.dropoff
 
   function choosePickupPoint(point: PickupPoint) {
     setPickupPoint(point)
@@ -96,13 +118,42 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
     }))
   }
 
+  function chooseDropoffPoint(point: PickupPoint) {
+    setDropoffPoint(point)
+    setForm((prev) => ({
+      ...prev,
+      dropoff: point === 'airport' ? SKOPJE_AIRPORT_PICKUP : '',
+    }))
+  }
+
+  // Fills the address fields for a route. Tours keep whatever the guest already typed.
+  function prepareDetails(route?: Transfer) {
+    setPickupPoint('city')
+    setDropoffPoint('city')
+    if (!route) return
+    setForm((prev) => ({
+      ...prev,
+      pickup:
+        hasPickupPointChoice(route) || route.returnOf
+          ? ''
+          : hasLockedAirportPickup(route)
+            ? SKOPJE_AIRPORT_PICKUP
+            : route.from,
+      dropoff: hasDropoffPointChoice(route) ? '' : route.to,
+    }))
+  }
+
+  function chooseDirection(slug: string) {
+    setTransferSlug(slug)
+    prepareDetails(getTransfer(slug))
+  }
+
   const serviceChosen =
     (serviceType === 'tour' && !!selectedTour) || (serviceType === 'transfer' && !!selectedTransfer)
 
   function buildMessage(bookingId?: string) {
-    const isTransferBooking = serviceType === 'transfer'
     const intro = isTransferBooking
-      ? `I'd like to book a transfer: ${selectedTransfer?.route ?? ''} (from €${selectedTransfer?.price ?? ''}).`
+      ? `I'd like to book a transfer: ${selectedTransfer?.route ?? ''} (€${selectedTransfer?.price ?? ''}).`
       : `I'd like to book the tour "${selectedTour?.title ?? ''}" (from €${selectedTour?.price ?? ''}, ${selectedTour?.duration ?? ''}).`
 
     return buildCustomerMessage({
@@ -113,8 +164,8 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
         ['Passengers', form.passengers],
         ['Child seats', describeChildSeats(childAges.join(','))],
         ['Pickup', form.pickup],
-        ['Drop-off', isTransferBooking ? selectedTransfer?.to ?? form.dropoff : ''],
-        ['Flight', isTransferBooking ? form.flight : ''],
+        ['Drop-off', isTransferBooking ? transferDropoff : ''],
+        [flightLabel, isTransferBooking ? form.flight : ''],
         ['Vehicle', car ? `${car.name} (${car.type})` : ''],
         ['Notes', form.notes],
       ],
@@ -132,7 +183,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
     if (saving) return
     setSubmitError('')
     try {
-      const details = validateBookingDetails({ ...form, childSeats: childAges.join(','), dropoff: serviceType === 'transfer' ? selectedTransfer?.to ?? form.dropoff : '' })
+      const details = validateBookingDetails({ ...form, childSeats: childAges.join(','), dropoff: isTransferBooking ? transferDropoff : '' })
       requestId.current ??= crypto.randomUUID()
       const id = requestId.current
       // Open the tab synchronously so mobile browsers don't treat it as a blocked popup.
@@ -142,6 +193,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
         ...details, id, channel,
         key: serviceType === 'tour' ? `tour:${tourSlug}` : `transfer:${transferSlug}`,
         title: subjectName, car: chosenCar ?? undefined,
+        website: honeypot.current?.value ?? '',
       })
       router.replace(`/bookings/${booking.id}`)
     } catch (error) { setSubmitError(error instanceof Error ? error.message : 'Please try again.') }
@@ -165,7 +217,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
 
       <div className="mt-6">
         <h1 className="font-serif text-3xl font-semibold text-foreground md:text-4xl">
-          Book your ride
+          Book a taxi in Skopje
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           {initialCar
@@ -408,7 +460,8 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                     )
                   })
                 : transfers.map((transfer) => {
-                    const active = transferSlug === transfer.slug
+                    const active =
+                      transferSlug === transfer.slug || selectedTransfer?.returnOf === transfer.slug
                     return (
                       <button
                         key={transfer.slug}
@@ -443,8 +496,11 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                               {transfer.duration}
                             </span>
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="size-3.5 text-gold" aria-hidden="true" /> from €
-                              {transfer.price}
+                              <MapPin className="size-3.5 text-gold" aria-hidden="true" /> €{transfer.price} per car
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <ArrowLeftRight className="size-3.5 text-gold" aria-hidden="true" /> Both
+                              directions
                             </span>
                           </span>
                         </span>
@@ -477,18 +533,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                 type="button"
                 disabled={!serviceChosen}
                 onClick={() => {
-                  const pickupChoice =
-                    serviceType === 'transfer' && hasPickupPointChoice(selectedTransfer)
-                  if (pickupChoice) setPickupPoint('city')
-                  setForm((prev) => ({
-                    ...prev,
-                          pickup: pickupChoice
-                            ? ''
-                            : hasLockedAirportPickup(selectedTransfer)
-                              ? SKOPJE_AIRPORT_PICKUP
-                              : selectedTransfer?.from ?? prev.pickup,
-                    dropoff: selectedTransfer?.to ?? prev.dropoff,
-                  }))
+                  prepareDetails(isTransferBooking ? selectedTransfer : undefined)
                   setStep(3)
                 }}
                 className="bg-gold text-gold-foreground hover:bg-gold/90"
@@ -541,6 +586,14 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                         </dd>
                       </div>
                     )}
+                    {showDropoffChoice && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Drop-off at</dt>
+                        <dd className="text-right font-medium text-foreground">
+                          {dropoffPointLabels[dropoffPoint]}
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">Duration</dt>
                       <dd className="text-right font-medium text-foreground">
@@ -548,7 +601,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">Price from</dt>
+                      <dt className="text-muted-foreground">{serviceType === 'tour' ? 'Price from' : 'Fixed price'}</dt>
                       <dd className="text-right font-semibold text-gold">
                         €{serviceType === 'tour' ? selectedTour?.price : selectedTransfer?.price}
                       </dd>
@@ -580,6 +633,13 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                   </p>
 
                   <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+                    {isTransferBooking && selectedTransfer && (
+                      <DirectionSwitch
+                        transfer={selectedTransfer}
+                        onChange={chooseDirection}
+                        className="sm:col-span-2"
+                      />
+                    )}
                     <Field label="Full name" required>
                       <input
                         required
@@ -615,7 +675,16 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                       />
                     )}
                     {!showPickupChoice && (
-                      <Field label={serviceType === 'tour' ? 'Pickup / hotel' : 'Pickup location'} required>
+                      <Field
+                        label={
+                          isTransferBooking && selectedTransfer?.returnOf
+                            ? `Pickup address in ${pickupArea(selectedTransfer)}`
+                            : serviceType === 'tour'
+                              ? 'Pickup / hotel'
+                              : 'Pickup location'
+                        }
+                        required
+                      >
                       <input
                         required
                         readOnly={pickupLocked}
@@ -628,12 +697,25 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                             : inputCls
                         }
                           placeholder={
-                            serviceType === 'tour' ? 'e.g. Your hotel in Skopje' : 'e.g. Skopje Airport (SKP)'
+                            isTransferBooking && selectedTransfer?.returnOf
+                              ? 'Hotel name or street & number'
+                              : serviceType === 'tour'
+                                ? 'e.g. Your hotel in Skopje'
+                                : 'e.g. Skopje Airport (SKP)'
                           }
                         />
                       </Field>
                     )}
-                    {serviceType === 'transfer' && selectedTransfer && (
+                    {showDropoffChoice && (
+                      <PickupPointChoice
+                        mode="dropoff"
+                        value={dropoffPoint}
+                        onChange={chooseDropoffPoint}
+                        address={form.dropoff}
+                        onAddressChange={(dropoff) => setForm((prev) => ({ ...prev, dropoff }))}
+                      />
+                    )}
+                    {isTransferBooking && selectedTransfer && !showDropoffChoice && (
                       <Field label="Drop-off location">
                         <input
                           readOnly
@@ -645,13 +727,18 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                     )}
                     <BookingScheduleFields date={form.date} time={form.time} passengers={form.passengers} onChange={(field, value) => setForm(previous => ({ ...previous, [field]: value }))} />
                     {serviceType === 'transfer' && (
-                      <Field label="Flight number">
+                      <Field label={flightLabel}>
                         <input
                           value={form.flight}
                           onChange={update('flight')}
+                          maxLength={30}
                           className={inputCls}
                           placeholder={
-                            airportPickup ? 'e.g. W6 4321, so we can track your landing' : 'Optional'
+                            airportDropoff
+                              ? 'e.g. W6 4322, so we plan around your departure'
+                              : airportPickup
+                                ? 'e.g. W6 4321, so we can track your landing'
+                                : 'Optional'
                           }
                         />
                       </Field>
@@ -674,6 +761,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                     </div>
 
                     <div className="sm:col-span-2 mt-2 flex flex-col gap-3">
+                      <BookingHoneypot ref={honeypot} />
                       {submitError && <p role="alert" className="text-sm text-foreground">{submitError}</p>}
                       <Button
                         disabled={saving}

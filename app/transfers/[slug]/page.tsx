@@ -6,16 +6,22 @@ import { TransferDetail } from '@/components/transfer-detail'
 import { allTransfers, getTransfer, site, type Transfer } from '@/lib/site'
 import { isSkiTransfer } from '@/lib/ski-transfers'
 import { fitDescription, fitTitle, pageMetadata } from '@/lib/seo'
+import { businessRef } from '@/lib/structured-data'
+import { startsAtAirportForSki, transferFaqs } from '@/lib/transfer-faqs'
 
 export function generateStaticParams() {
   return allTransfers.map((transfer) => ({ slug: transfer.slug }))
 }
 
+// Title, heading and description all name the route the same way ("Skopje to Bansko"),
+// matching the distance and time on the page, which are measured from the city.
 function transferTitle(transfer: Transfer) {
-  if (isSkiTransfer(transfer)) {
-    return `${transfer.from} to ${transfer.to} Ski Transfer €${transfer.price} | Fixed Price per Car`
+  if (transfer.seoTitle) return transfer.seoTitle
+  const route = `${transfer.from} to ${transfer.to}`
+  if (startsAtAirportForSki(transfer)) {
+    return fitTitle(`${route} Ski Transfer €${transfer.price} | Private Taxi`, `${route} Ski Transfer €${transfer.price}`)
   }
-  const base = `${transfer.from} to ${transfer.to} Transfer €${transfer.price} | Private Taxi`
+  const base = `${route} Transfer €${transfer.price} | Private Taxi`
   return fitTitle(`${base} ${transfer.from}–${transfer.to}`, base)
 }
 
@@ -29,7 +35,8 @@ function transferDescription(transfer: Transfer) {
 
 function transferMetaDescription(transfer: Transfer) {
   const firstSentence = transfer.description.split(/(?<=[.!?])\s+/)[0]
-  return fitDescription(transferSummary(transfer), firstSentence, 'English-speaking driver, 24/7.')
+  const closing = startsAtAirportForSki(transfer) ? 'Pickup at Skopje Airport or in the city.' : 'English-speaking driver, 24/7.'
+  return fitDescription(transferSummary(transfer), firstSentence, closing)
 }
 
 function transferKeywords(transfer: Transfer) {
@@ -45,6 +52,8 @@ function transferKeywords(transfer: Transfer) {
     `private transfer ${from} ${to}`,
     `how much is taxi from ${from} to ${to}`,
     `${to} to ${from} transfer`,
+    `${from} ${to} km`,
+    `${from} to ${to} distance`,
   ]
 }
 
@@ -56,13 +65,16 @@ export async function generateMetadata({
   const { slug } = await params
   const transfer = getTransfer(slug)
   if (!transfer) return {}
-  return pageMetadata({
-    title: transferTitle(transfer),
-    description: transferMetaDescription(transfer),
-    path: `/transfers/${transfer.slug}`,
-    keywords: transferKeywords(transfer),
-    image: { url: transfer.image, alt: transfer.alt },
-  })
+  return {
+    ...pageMetadata({
+      title: transferTitle(transfer),
+      description: transferMetaDescription(transfer),
+      path: `/transfers/${transfer.slug}`,
+      keywords: transferKeywords(transfer),
+      image: { url: transfer.image, alt: transfer.alt },
+    }),
+    ...(transfer.templated ? { robots: { index: false, follow: true } } : {}),
+  }
 }
 
 function transferJsonLd(transfer: Transfer) {
@@ -84,20 +96,14 @@ function transferJsonLd(transfer: Transfer) {
         ],
       },
       {
-        '@type': 'Service',
+        '@type': 'TaxiService',
         name: `${transfer.from} to ${transfer.to} private ${ski ? 'ski ' : ''}transfer`,
         serviceType: ski ? 'Private ski resort transfer' : 'Private transfer',
         description: transferDescription(transfer),
         image: `${site.url}${transfer.image}`,
         url,
         areaServed: [transfer.from, transfer.to],
-        provider: {
-          '@type': 'LocalBusiness',
-          name: site.name,
-          url: site.url,
-          telephone: site.phoneHref.replace('tel:', ''),
-          email: site.email,
-        },
+        provider: businessRef,
         offers: {
           '@type': 'Offer',
           price: transfer.price,
@@ -105,6 +111,14 @@ function transferJsonLd(transfer: Transfer) {
           availability: 'https://schema.org/InStock',
           url,
         },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: transferFaqs(transfer).map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: { '@type': 'Answer', text: faq.a },
+        })),
       },
     ],
   }

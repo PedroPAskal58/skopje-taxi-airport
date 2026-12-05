@@ -11,17 +11,19 @@ import { SkiSteps } from '@/components/ski/ski-steps'
 import { SkiBenefits } from '@/components/ski/ski-benefits'
 import { SkiFaq } from '@/components/ski/ski-faq'
 import { site } from '@/lib/site'
+import { pageMetadata } from '@/lib/seo'
+import { businessRef } from '@/lib/structured-data'
 import { skiCountries, skiFaqs, skiFromPrice, skiTransfers } from '@/lib/ski-transfers'
 
 const PAGE_PATH = '/ski-transfers'
-const title = 'Ski Transfers from Skopje Airport | Bansko, Kopaonik, Mavrovo'
 const description = `Private ski transfers from Skopje Airport to Bansko, Kopaonik, Zlatibor, Jahorina, Brezovica, Mavrovo, Popova Šapka and Ponikva. Fixed price per car from €${skiFromPrice}.`
 const heroImage = '/images/ski-hero.webp'
 
-export const metadata: Metadata = {
-  title,
+export const metadata: Metadata = pageMetadata({
+  title: 'Ski Transfers from Skopje Airport: Bansko, Kopaonik, Mavrovo',
   description,
-  alternates: { canonical: PAGE_PATH },
+  path: PAGE_PATH,
+  image: { url: heroImage, alt: 'Sunny ski pistes between snow-covered spruce trees' },
   keywords: [
     'ski transfer Skopje',
     'Skopje Airport ski transfer',
@@ -36,21 +38,7 @@ export const metadata: Metadata = {
     'Skopje to Ponikva transfer',
     'winter transfers Skopje',
   ],
-  openGraph: {
-    title,
-    description,
-    url: PAGE_PATH,
-    siteName: site.name,
-    images: [{ url: heroImage, alt: 'Sunny ski pistes between snow-covered spruce trees' }],
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: [heroImage],
-  },
-}
+})
 
 const pageUrl = `${site.url}${PAGE_PATH}`
 
@@ -73,16 +61,7 @@ const structuredData = {
       url: pageUrl,
       image: `${site.url}${heroImage}`,
       areaServed: ['Skopje', 'Skopje International Airport', ...skiCountries],
-      provider: {
-        '@type': 'LocalBusiness',
-        name: site.name,
-        url: site.url,
-        telephone: site.phoneHref.replace('tel:', ''),
-        email: site.email,
-        priceRange: '€€',
-        address: { '@type': 'PostalAddress', addressLocality: 'Skopje', addressCountry: 'MK' },
-        openingHours: 'Mo-Su 00:00-23:59',
-      },
+      provider: businessRef,
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Ski transfer routes from Skopje',

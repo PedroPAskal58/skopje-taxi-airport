@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Baby, Mail, MessageCircle } from 'lucide-react'
 import { formatPickupDate } from '@/lib/booking-time'
 import { childAgeLabel, parseChildSeats, suggestedSeatType } from '@/lib/child-seats'
+import { vehicles } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import type { bookings } from '@/lib/db/schema'
 
@@ -61,7 +62,8 @@ export function AdminBookingCard({ row, children }: { row: BookingRow; children?
           {verb && <span className="text-xs text-muted-foreground">{verb} {reviewedFormat.format(row.updatedAt)}</span>}
         </div>
       </div>
-      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <div><dt className="text-muted-foreground">Car</dt><dd className="mt-1 font-medium">{vehicles[row.car as keyof typeof vehicles]?.name ?? row.car}</dd></div>
         <div><dt className="text-muted-foreground">Phone</dt><dd className="mt-1 font-medium">{row.phone}</dd></div>
         <div><dt className="text-muted-foreground">Email</dt><dd className="mt-1 break-all font-medium">{row.email ? <a href={`mailto:${row.email}`} className="underline underline-offset-4 hover:text-booking">{row.email}</a> : 'Not supplied'}</dd></div>
         <div><dt className="text-muted-foreground">Pickup</dt><dd className="mt-1 font-medium">{row.pickup}</dd></div>

@@ -7,7 +7,7 @@ import { MapPin, Clock, ArrowRight, ArrowLeftRight, MapPinPlus } from 'lucide-re
 import { transfers } from '@/lib/site'
 import { BookButton } from '@/components/book-button'
 import { PickupChoiceBadge } from '@/components/pickup-choice-badge'
-import { hasPickupPointChoice } from '@/lib/transfers'
+import { getReverse, hasPickupPointChoice } from '@/lib/transfers'
 
 type Transfer = (typeof transfers)[number]
 
@@ -21,6 +21,25 @@ const filters: { id: string; label: string; match: (t: Transfer) => boolean }[] 
   { id: 'domestic', label: 'Domestic', match: (t) => t.tag !== 'Border crossing' },
   { id: 'border', label: 'Border crossing', match: (t) => t.tag === 'Border crossing' },
 ]
+
+function ReverseLine({ transfer }: { transfer: Transfer }) {
+  const reverse = getReverse(transfer)
+  if (!reverse) return null
+  return (
+    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <span className="font-medium text-foreground">Both directions · €{transfer.price} each way</span>
+      <Link
+        href={`/transfers/${reverse.slug}`}
+        className="relative z-10 inline-flex items-center gap-1 font-semibold text-gold underline-offset-4 hover:underline"
+      >
+        {reverse.from}
+        <ArrowRight className="size-3.5" aria-hidden="true" />
+        <span className="sr-only">to</span>
+        {reverse.to}
+      </Link>
+    </p>
+  )
+}
 
 export function Transfers() {
   const [activeFilter, setActiveFilter] = useState('all')
@@ -43,7 +62,8 @@ export function Transfers() {
             Every Route, One Fixed Price per Car
           </h2>
           <p className="mt-3 text-pretty text-muted-foreground">
-            Filter by the kind of ride you need. Every price is per car, one way, from door to door.
+            Filter by the kind of ride you need. Every price is per car, one way, from door to door, and every
+            route runs in both directions at the same price.
           </p>
         </div>
 
@@ -117,6 +137,8 @@ export function Transfers() {
                 </ul>
 
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{transfer.description}</p>
+
+                <ReverseLine transfer={transfer} />
 
                 {hasPickupPointChoice(transfer) && <PickupChoiceBadge className="mt-4 self-start" />}
 

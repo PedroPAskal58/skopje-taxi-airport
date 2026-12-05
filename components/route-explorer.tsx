@@ -10,7 +10,13 @@ import { cn } from '@/lib/utils'
 
 const destinations = transfers.filter((transfer) => places[transfer.to])
 
-export function RouteExplorer({ headingLevel: Heading = 'h2' }: { headingLevel?: 'h1' | 'h2' }) {
+export function RouteExplorer({
+  headingLevel: Heading = 'h2',
+  heading = "See Exactly Where You're Going",
+}: {
+  headingLevel?: 'h1' | 'h2'
+  heading?: string
+}) {
   const [selectedSlug, setSelectedSlug] = useState('skopje-ohrid')
   const transfer = destinations.find((item) => item.slug === selectedSlug) ?? destinations[0]
   const fromName = 'Skopje Airport'
@@ -22,7 +28,7 @@ export function RouteExplorer({ headingLevel: Heading = 'h2' }: { headingLevel?:
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-gold">Route map</p>
           <Heading className="mt-2 text-balance font-serif text-3xl font-semibold text-foreground md:text-4xl">
-            See Exactly Where You&apos;re Going
+            {heading}
           </Heading>
           <p className="mt-3 text-pretty text-muted-foreground">
             Pick a destination to see the road your driver will take, from the arrivals hall to your door.

@@ -15,14 +15,13 @@ import {
 import { BookingCta } from '@/components/booking-cta'
 import { SiteFooter } from '@/components/site-footer'
 import { site } from '@/lib/site'
-import { tourFaqs } from '@/lib/tours-page'
+import { tourFaqs, tourFromPrice } from '@/lib/tours-page'
 
 const PAGE_PATH = '/tours'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Private Day Tours from Skopje – Ohrid, Matka Canyon & Kosovo',
-  description:
-    'Private day tours from Skopje to Ohrid, Matka Canyon, Stobi, wineries and more. Professional driver, flexible schedule, fixed price per car.',
+  description: `Private day tours from Skopje to Ohrid, Matka Canyon, Stobi, Kokino and Kosovo. Professional driver, flexible schedule, fixed price per car from €${tourFromPrice}.`,
   path: PAGE_PATH,
   image: { url: toursHeroImage, alt: 'Private car on a lakeside road in North Macedonia at sunset' },
 })

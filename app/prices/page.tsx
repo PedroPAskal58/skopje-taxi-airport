@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, Check } from 'lucide-react'
 import { pageMetadata } from '@/lib/seo'
 import { site, tourList } from '@/lib/site'
-import { getTransfer, transfers } from '@/lib/transfers'
+import { getTransfer, transfers, writtenReturnTransfers } from '@/lib/transfers'
 import { skiTransfers } from '@/lib/ski-transfers'
 import { durationMinutes } from '@/lib/duration'
 import { SiteHeader } from '@/components/site-header'
@@ -42,6 +42,7 @@ function transferRow(transfer: (typeof transfers)[number]) {
 }
 
 const transferRows = byPrice(transfers).map(transferRow)
+const returnRows = byPrice(writtenReturnTransfers).map(transferRow)
 const skiRows = byPrice(skiTransfers).map(transferRow)
 
 const tourRows = [...tourList]
@@ -56,6 +57,7 @@ const tourRows = [...tourList]
 
 const sections = [
   { id: 'transfers', label: 'Transfers' },
+  { id: 'to-skopje', label: 'To Skopje' },
   { id: 'ski-resorts', label: 'Ski resorts' },
   { id: 'day-tours', label: 'Day tours' },
   { id: 'included', label: 'What is included' },
@@ -102,13 +104,13 @@ const faqs = [
 
 export const metadata: Metadata = pageMetadata({
   title: 'Skopje Airport Taxi Prices | Price List, Fixed Fares per Car',
-  description: `Skopje Airport to the city centre is €${airportPrice} per car. See fixed taxi prices from Skopje to Ohrid, Pristina, Sofia and more, and how to pay your driver.`,
+  description: `Skopje Airport to Skopje is €${airportPrice} per car. See fixed taxi prices from Skopje to Ohrid, Pristina, Sofia and more, and how to pay your driver.`,
   path: PAGE_PATH,
   keywords: [
     'Skopje airport taxi price',
     'Skopje airport taxi price list',
     'Skopje taxi prices',
-    'how much is a taxi from Skopje airport to city centre',
+    'how much is a taxi from Skopje airport to Skopje',
     'Skopje taxi fare',
     'do taxis in Skopje take euros',
     'Skopje airport taxi credit card',
@@ -172,7 +174,7 @@ export default function PricesPage() {
               ))}
             </nav>
 
-            <h2 className={h2}>How much is a taxi from Skopje Airport to the city centre?</h2>
+            <h2 className={h2}>How much is a taxi from Skopje Airport to Skopje?</h2>
             <p className={paragraph}>
               €{airportPrice} per car with us, to any address in Skopje. With four in the car that is €
               {share(airportPrice)} each. Your driver waits in the arrivals hall with your name on a sign.
@@ -183,7 +185,7 @@ export default function PricesPage() {
                   Skopje Airport
                   <ArrowRight className="size-4 text-gold" aria-hidden="true" />
                   <span className="sr-only">to</span>
-                  Skopje city centre
+                  Skopje
                 </p>
                 <p className="mt-3 flex items-baseline gap-3">
                   <span className="font-serif text-5xl font-semibold text-foreground">€{airportPrice}</span>
@@ -207,7 +209,7 @@ export default function PricesPage() {
               <Link href="/guides/skopje-airport-bus" className={textLink}>
                 airport bus
               </Link>{' '}
-              costs 199 denars, about €3 per person, and goes to three stops in the centre.
+              costs 199 denars, about €3 per person, and goes to three stops in Skopje.
             </p>
 
             <PriceListTable
@@ -217,6 +219,15 @@ export default function PricesPage() {
               caption="Private transfer prices, per car, one way"
               nameLabel="Route"
               rows={transferRows}
+            />
+
+            <PriceListTable
+              id="to-skopje"
+              title="Transfers to Skopje"
+              description="Every route runs back at the same price. Drop-off at Skopje Airport or at any address in Skopje."
+              caption="Private transfer prices to Skopje and Skopje Airport, per car, one way"
+              nameLabel="Route"
+              rows={returnRows}
             />
 
             <PriceListTable

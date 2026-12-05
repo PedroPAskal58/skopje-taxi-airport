@@ -13,6 +13,9 @@ const FEATURED_GUIDES = [
 
 const featuredGuides = FEATURED_GUIDES.flatMap((slug) => getGuide(slug) ?? [])
 
+// Route cards sit four to a row; photo cards take two columns so each row holds one kind of card.
+const PHOTO_CELL = 'lg:col-span-2'
+
 export function GuidesTeaser() {
   return (
     <section id="guides" aria-labelledby="guides-teaser-title" className="scroll-mt-16 bg-background">
@@ -44,13 +47,13 @@ export function GuidesTeaser() {
           </Link>
         </div>
 
-        <ul data-reveal-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul data-reveal-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {featuredGuides.map((guide) => (
-            <li key={guide.slug}>
+            <li key={guide.slug} className={guide.kind === 'roundup' ? PHOTO_CELL : undefined}>
               <GuideCard guide={guide} />
             </li>
           ))}
-          <li>
+          <li className={PHOTO_CELL}>
             <ArticleCard
               href="/uber-skopje"
               image="/images/transfer-skopje.webp"

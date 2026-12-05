@@ -1,7 +1,5 @@
 'use server'
 
-import { createHash } from 'node:crypto'
-import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { and, count, eq, gt } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -9,6 +7,7 @@ import { contactMessages } from '@/lib/db/schema'
 import { ensureSchema } from '@/lib/db/ensure-schema'
 import { requireAdmin } from '@/lib/admin'
 import { CONTACT_TOPICS } from '@/lib/contact'
+import { senderHashFor } from '@/lib/sender-hash'
 
 const MAX_PER_HOUR = 5
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -37,9 +36,7 @@ export async function sendContactMessage(_prev: ContactState, data: FormData): P
 
   try {
     await ensureSchema()
-    const h = await headers()
-    const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
-    const senderHash = createHash('sha256').update(`contact:${ip}`).digest('hex')
+    const senderHash = await senderHashFor('contact')
 
     const [{ recent }] = await db
       .select({ recent: count() })

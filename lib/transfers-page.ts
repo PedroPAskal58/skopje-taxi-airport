@@ -1,4 +1,4 @@
-import { transfers, type Transfer } from '@/lib/transfers'
+import { toSkopjeTransfers, transfers, type Transfer } from '@/lib/transfers'
 import { durationMinutes } from '@/lib/duration'
 
 const HOME_COUNTRY = 'North Macedonia'
@@ -15,9 +15,13 @@ const destinationCountries: Record<string, string> = {
   'skopje-podgorica': 'Montenegro',
 }
 
-export function transferCountry(transfer: Pick<Transfer, 'slug'>) {
-  return destinationCountries[transfer.slug] ?? HOME_COUNTRY
+export function transferCountry(transfer: Pick<Transfer, 'slug' | 'returnOf'>) {
+  return destinationCountries[transfer.returnOf ?? transfer.slug] ?? HOME_COUNTRY
 }
+
+export const toSkopjeRows = toSkopjeTransfers
+  .map((transfer) => ({ ...transfer, minutes: durationMinutes(transfer.duration) }))
+  .sort((a, b) => a.minutes - b.minutes)
 
 export const transferRows = transfers
   .map((transfer) => ({
@@ -67,7 +71,7 @@ export const transferFaqs: { q: string; a: string }[] = [
   },
   {
     q: 'Can I book a return transfer?',
-    a: 'Yes. A return is booked as a second one-way transfer for any date and time you like. Book both together to keep things simple.',
+    a: 'Yes. Every route runs in both directions at the same price, for example Skopje to Ohrid and Ohrid to Skopje. In the booking form, choose "Add a return ride", set its date and time, and both rides go out in one request. You can also book the ride back on its own.',
   },
   {
     q: 'Are you available at night and on holidays?',

@@ -84,7 +84,7 @@ export function LandingHero({
             className="rise-in mt-6 text-balance font-serif text-4xl font-normal leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl"
             style={entrance(2)}
           >
-            {title}
+            {title}{' '}
             <span className="mt-1 block pb-1 italic text-gold-gradient">{accent}</span>
           </h1>
 
