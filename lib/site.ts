@@ -55,7 +55,7 @@ export const vehicles: Record<
     slug: 'van',
     name: 'Premium Passenger Van',
     type: 'Family & Luggage Van',
-    seats: 'Up to 4 passengers',
+    seats: 'Up to 6 passengers',
     luggage: '6 bags',
   },
 }

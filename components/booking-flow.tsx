@@ -26,15 +26,19 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { site, vehicles, tourList, type VehicleSlug } from '@/lib/site'
-import { buildCustomerMessage } from '@/lib/whatsapp-message'
+import { buildCustomerMessage, buildRoundTripMessage } from '@/lib/whatsapp-message'
 import { saveBooking } from '@/lib/booking-memory'
+import { formatPickupDate } from '@/lib/booking-time'
 import { BookingCountdownPreview } from '@/components/booking-countdown-preview'
 import { PickupPointChoice } from '@/components/pickup-point-choice'
 import { DirectionSwitch } from '@/components/direction-switch'
+import { ReturnRideCard } from '@/components/return-ride-card'
+import { emptyReturn, returnAddresses, validateRoundTrip, type ReturnRide, type RoundTrip } from '@/lib/round-trip'
 import { skiTransfers } from '@/lib/ski-transfers'
 import {
   dropoffPointLabels,
   endsAtSkopjeAirport,
+  getReverse,
   getTransfer,
   hasDropoffPointChoice,
   hasPickupPointChoice,
@@ -57,6 +61,10 @@ const vehicleImages: Record<VehicleSlug, string> = {
 }
 
 const vehicleOrder: VehicleSlug[] = ['mondeo', 'kia', 'van']
+
+// The photos are landscape and cropped to a square, so the browser draws them almost twice as wide
+// as the box. Asking for the box width alone loads a file too small for that, which looks blurred.
+const thumbnailSizes = '(min-width: 640px) 160px, 128px'
 
 type ServiceType = 'tour' | 'transfer'
 
@@ -110,6 +118,17 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
   const flightLabel = airportDropoff ? 'Departure flight' : 'Flight number'
   const transferDropoff = showDropoffChoice ? form.dropoff : selectedTransfer?.to ?? form.dropoff
 
+  const [addReturn, setAddReturn] = useState(false)
+  const [returnRide, setReturnRide] = useState<ReturnRide>(emptyReturn)
+  const returnRequestId = useRef<string | null>(null)
+  const reverse = isTransferBooking ? getReverse(selectedTransfer) : undefined
+  const returnOption: RoundTrip | null = selectedTransfer && reverse ? { outbound: selectedTransfer, back: reverse } : null
+  const roundTrip = addReturn ? returnOption : null
+  const returnAddress = returnOption
+    ? returnAddresses(returnRide, returnOption, { pickup: form.pickup, dropoff: transferDropoff })
+    : { pickup: '', dropoff: '' }
+  const returnWhen = roundTrip ? formatPickupDate(returnRide.date, returnRide.time) : null
+
   function choosePickupPoint(point: PickupPoint) {
     setPickupPoint(point)
     setForm((prev) => ({
@@ -130,6 +149,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
   function prepareDetails(route?: Transfer) {
     setPickupPoint('city')
     setDropoffPoint('city')
+    setReturnRide((prev) => ({ ...prev, pickup: null, dropoff: null }))
     if (!route) return
     setForm((prev) => ({
       ...prev,
@@ -178,9 +198,76 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
   const subjectName =
     serviceType === 'tour' ? selectedTour?.title ?? '' : selectedTransfer?.route ?? ''
 
+  function buildRoundTripText({ outbound, back }: RoundTrip, ids: { outbound: string; back: string }) {
+    return buildRoundTripMessage({
+      intro: `I'd like to book a round trip: ${outbound.route} and back (€${outbound.price} each way, €${outbound.price + back.price} in total).`,
+      legs: [
+        {
+          label: 'Outbound',
+          title: outbound.route,
+          bookingId: ids.outbound,
+          details: [
+            ['Date', form.date],
+            ['Time', form.time],
+            ['Pickup', form.pickup],
+            ['Drop-off', transferDropoff],
+            [flightLabel, form.flight],
+          ],
+        },
+        {
+          label: 'Return',
+          title: back.route,
+          bookingId: ids.back,
+          details: [
+            ['Date', returnRide.date],
+            ['Time', returnRide.time],
+            ['Pickup', returnAddress.pickup],
+            ['Drop-off', returnAddress.dropoff],
+            ['Flight', returnRide.flight],
+          ],
+        },
+      ],
+      shared: [
+        ['Passengers', form.passengers],
+        ['Child seats', describeChildSeats(childAges.join(','))],
+        ['Vehicle', car ? `${car.name} (${car.type})` : ''],
+        ['Notes', form.notes],
+      ],
+      name: form.name,
+      phone: form.phone,
+    })
+  }
+
+  async function persistRoundTrip(channel: 'web' | 'whatsapp', trip: RoundTrip) {
+    setSubmitError('')
+    try {
+      const legs = validateRoundTrip({
+        trip,
+        shared: { ...form, dropoff: transferDropoff, childSeats: childAges.join(',') },
+        ride: returnRide,
+        addresses: returnAddress,
+      })
+      // Stable ids make a retry safe: a leg that was already saved is returned, not created twice.
+      requestId.current ??= crypto.randomUUID()
+      returnRequestId.current ??= crypto.randomUUID()
+      const ids = { outbound: requestId.current, back: returnRequestId.current }
+      // Open the tab synchronously so mobile browsers don't treat it as a blocked popup.
+      if (channel === 'whatsapp') window.open(`${site.whatsapp}?text=${encodeURIComponent(buildRoundTripText(trip, ids))}`, '_blank', 'noopener,noreferrer')
+      setSaving(true)
+      const common = { channel, car: chosenCar ?? undefined, website: honeypot.current?.value ?? '' }
+      await saveBooking(
+        { ...legs.outbound, ...common, id: ids.outbound, key: `transfer:${trip.outbound.slug}`, title: trip.outbound.route },
+        { celebrate: false },
+      )
+      await saveBooking({ ...legs.back, ...common, id: ids.back, key: `transfer:${trip.back.slug}`, title: trip.back.route })
+      router.replace('/bookings')
+    } catch (error) { setSubmitError(error instanceof Error ? error.message : 'Please try again.') }
+    finally { setSaving(false) }
+  }
 
   async function persist(channel: 'web' | 'whatsapp') {
     if (saving) return
+    if (roundTrip) return persistRoundTrip(channel, roundTrip)
     setSubmitError('')
     try {
       const details = validateBookingDetails({ ...form, childSeats: childAges.join(','), dropoff: isTransferBooking ? transferDropoff : '' })
@@ -426,13 +513,13 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                             : 'border-border hover:border-gold/50'
                         }`}
                       >
-                        <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-secondary">
+                        <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-secondary sm:size-20">
                           <Image
                             src={tour.image || '/placeholder.svg'}
                             alt={tour.alt}
                             fill
                             className="object-cover"
-                            sizes="64px"
+                            sizes={thumbnailSizes}
                           />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -474,13 +561,13 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                             : 'border-border hover:border-gold/50'
                         }`}
                       >
-                        <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-secondary">
+                        <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-secondary sm:size-20">
                           <Image
                             src={transfer.image || '/placeholder.svg'}
                             alt={transfer.alt}
                             fill
                             className="object-cover"
-                            sizes="64px"
+                            sizes={thumbnailSizes}
                           />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -600,12 +687,33 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                         {serviceType === 'tour' ? selectedTour?.duration : selectedTransfer?.duration}
                       </dd>
                     </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">{serviceType === 'tour' ? 'Price from' : 'Fixed price'}</dt>
-                      <dd className="text-right font-semibold text-gold">
-                        €{serviceType === 'tour' ? selectedTour?.price : selectedTransfer?.price}
-                      </dd>
-                    </div>
+                    {roundTrip && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Return ride</dt>
+                        <dd className="text-right font-medium text-foreground">
+                          {roundTrip.back.from} to {roundTrip.back.to}
+                          {returnWhen && <span className="block text-muted-foreground">{returnWhen}</span>}
+                        </dd>
+                      </div>
+                    )}
+                    {roundTrip ? (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Total price</dt>
+                        <dd className="text-right font-semibold text-gold">
+                          €{roundTrip.outbound.price + roundTrip.back.price}
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            2 rides × €{roundTrip.outbound.price}
+                          </span>
+                        </dd>
+                      </div>
+                    ) : (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">{serviceType === 'tour' ? 'Price from' : 'Fixed price'}</dt>
+                        <dd className="text-right font-semibold text-gold">
+                          €{serviceType === 'tour' ? selectedTour?.price : selectedTransfer?.price}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                   <button
                     type="button"
@@ -743,6 +851,18 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                         />
                       </Field>
                     )}
+                    {returnOption && (
+                      <ReturnRideCard
+                        trip={returnOption}
+                        enabled={addReturn}
+                        onToggle={setAddReturn}
+                        ride={returnRide}
+                        addresses={returnAddress}
+                        onChange={(field, value) => setReturnRide((prev) => ({ ...prev, [field]: value }))}
+                        minDate={form.date}
+                        className="sm:col-span-2"
+                      />
+                    )}
                     <ChildSeatField ages={childAges} onChange={setChildAges} />
                     <div className="sm:col-span-2">
                       <Field label="Notes">
@@ -770,7 +890,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                         className="w-full bg-gold text-gold-foreground hover:bg-gold/90"
                       >
                         <MessageCircle className="size-5" aria-hidden="true" />
-                        {saving ? 'Saving request…' : 'Book now'}
+                        {saving ? 'Saving request…' : roundTrip ? 'Book round trip' : 'Book now'}
                       </Button>
                       <Button
                         type="button"

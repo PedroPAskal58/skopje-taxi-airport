@@ -3,9 +3,10 @@
 import { useRef, useState } from 'react'
 import { BookingPhoneField } from '@/components/booking-phone-field'
 import { BookingScheduleFields } from '@/components/booking-schedule-fields'
-import { bookingDateBounds, validateBookingDetails } from '@/lib/booking-validation'
-import { formatPickupDate, getPickupTimestamp } from '@/lib/booking-time'
-import { durationMinutes } from '@/lib/duration'
+import { validateBookingDetails } from '@/lib/booking-validation'
+import { formatPickupDate } from '@/lib/booking-time'
+import { emptyReturn, returnAddresses, validateRoundTrip, type ReturnRide, type RoundTrip } from '@/lib/round-trip'
+import { ReturnRideCard } from '@/components/return-ride-card'
 import { ChildSeatField } from '@/components/child-seat-field'
 import { BookingHoneypot } from '@/components/booking-honeypot'
 import { describeChildSeats } from '@/lib/child-seats'
@@ -20,7 +21,6 @@ import {
   Phone,
   MessageCircle,
   ArrowLeft,
-  ArrowRight,
   CalendarClock,
   Clock,
   MapPin,
@@ -113,15 +113,6 @@ function defaultPickup(transfer?: Transfer) {
 
 function defaultDropoff(transfer?: Transfer) {
   return hasDropoffPointChoice(transfer) ? '' : transfer?.to ?? ''
-}
-
-// `null` means "follow the outbound ride": the return starts where the outbound ended, and ends where it began.
-type ReturnRide = { date: string; time: string; flight: string; pickup: string | null; dropoff: string | null }
-
-const emptyReturn: ReturnRide = { date: '', time: '', flight: '', pickup: null, dropoff: null }
-
-function withLegNote(note: string, notes: string) {
-  return [note, notes.trim()].filter(Boolean).join('\n')
 }
 
 export function ReserveForm({
@@ -248,7 +239,6 @@ export function ReserveForm({
   const [addReturn, setAddReturn] = useState(false)
   const [returnRide, setReturnRide] = useState<ReturnRide>(emptyReturn)
   const returnRequestId = useRef<string | null>(null)
-  const dateBounds = bookingDateBounds()
 
   function choosePickupPoint(point: PickupPoint) {
     setPickupPoint(point)
@@ -310,20 +300,16 @@ export function ReserveForm({
   const requestId = useRef<string | null>(null)
   const honeypot = useRef<HTMLInputElement>(null)
 
-  const roundTrip = addReturn && transfer && reverse ? { outbound: transfer, back: reverse } : null
-  // A bare town name is not an address a driver can find, so ask for one instead of mirroring it.
-  const returnPickup = returnRide.pickup ?? (form.dropoff.trim() === transfer?.to ? '' : form.dropoff)
-  const returnDropoff = returnRide.dropoff ?? form.pickup
+  const returnOption: RoundTrip | null = transfer && reverse ? { outbound: transfer, back: reverse } : null
+  const roundTrip = addReturn ? returnOption : null
+  const returnAddress = returnOption
+    ? returnAddresses(returnRide, returnOption, form)
+    : { pickup: '', dropoff: '' }
   const returnWhen = roundTrip ? formatPickupDate(returnRide.date, returnRide.time) : null
 
   function update(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((prev) => ({ ...prev, [field]: e.target.value }))
-  }
-
-  function updateReturn(field: keyof ReturnRide) {
-    return (e: React.ChangeEvent<HTMLInputElement>) =>
-      setReturnRide((prev) => ({ ...prev, [field]: e.target.value }))
   }
 
   function buildRoundTripText(ids?: { outbound: string; back: string }) {
@@ -352,8 +338,8 @@ export function ReserveForm({
           details: [
             ['Date', returnRide.date],
             ['Time', returnRide.time],
-            ['Pickup', returnPickup],
-            ['Drop-off', returnDropoff],
+            ['Pickup', returnAddress.pickup],
+            ['Drop-off', returnAddress.dropoff],
             ['Flight', returnRide.flight],
           ],
         },
@@ -444,32 +430,12 @@ export function ReserveForm({
   async function persistRoundTrip(channel: 'web' | 'whatsapp', { outbound, back }: { outbound: Transfer; back: Transfer }) {
     setSubmitError('')
     try {
-      const shared = { ...form, childSeats: childAges.join(',') }
-      const outboundDetails = validateBookingDetails({
-        ...shared,
-        notes: withLegNote(`Round trip. Return ride: ${back.route}, ${returnRide.date} at ${returnRide.time}.`, form.notes),
+      const { outbound: outboundDetails, back: backDetails } = validateRoundTrip({
+        trip: { outbound, back },
+        shared: { ...form, childSeats: childAges.join(',') },
+        ride: returnRide,
+        addresses: returnAddress,
       })
-      let backDetails
-      try {
-        backDetails = validateBookingDetails({
-          ...shared,
-          pickup: returnPickup,
-          dropoff: returnDropoff,
-          date: returnRide.date,
-          time: returnRide.time,
-          flight: returnRide.flight,
-          notes: withLegNote(`Round trip. Outbound ride: ${outbound.route}, ${form.date} at ${form.time}.`, form.notes),
-        })
-      } catch (error) {
-        throw new Error(`Return ride: ${error instanceof Error ? error.message : 'please check the details.'}`)
-      }
-      if (backDetails.dropoff.length < 3) throw new Error('Return ride: please enter your drop-off location.')
-      const arrivesAt = getPickupTimestamp(form.date, form.time)! + durationMinutes(outbound.duration) * 60_000
-      if (getPickupTimestamp(returnRide.date, returnRide.time)! <= arrivesAt) {
-        throw new Error(
-          `The return pickup must be after you arrive in ${outbound.to}. The drive takes ${outbound.duration.replace('~', 'about ')}, so please choose a later return time.`,
-        )
-      }
       // Stable ids make a retry safe: a leg that was already saved is returned, not created twice.
       requestId.current ??= crypto.randomUUID()
       returnRequestId.current ??= crypto.randomUUID()
@@ -907,85 +873,17 @@ export function ReserveForm({
                     />
                   </Field>
                 )}
-                {transfer && reverse && (
-                  <div className="rounded-2xl border border-border bg-secondary/30 p-4 sm:col-span-2">
-                    <label className="flex cursor-pointer items-start gap-3">
-                      <input
-                        type="checkbox"
-                        checked={addReturn}
-                        onChange={(e) => setAddReturn(e.target.checked)}
-                        className="mt-0.5 size-5 shrink-0 accent-gold"
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-foreground">Add a return ride</span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-                          {reverse.from}
-                          <ArrowRight className="size-3.5 shrink-0 text-gold" aria-hidden="true" />
-                          <span className="sr-only">to</span>
-                          {reverse.to} · €{reverse.price}
-                        </span>
-                      </span>
-                    </label>
-                    {addReturn && (
-                      <div className="mt-4 grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
-                        <Field label="Return date" required>
-                          <input
-                            required
-                            type="date"
-                            min={form.date || dateBounds.min}
-                            max={dateBounds.max}
-                            value={returnRide.date}
-                            onChange={updateReturn('date')}
-                            className={inputCls}
-                          />
-                        </Field>
-                        <Field label="Return time (Skopje)" required>
-                          <input
-                            required
-                            type="time"
-                            value={returnRide.time}
-                            onChange={updateReturn('time')}
-                            className={inputCls}
-                          />
-                        </Field>
-                        <Field label={`Return pickup in ${pickupArea(reverse)}`} required>
-                          <input
-                            required
-                            minLength={3}
-                            maxLength={250}
-                            value={returnPickup}
-                            onChange={updateReturn('pickup')}
-                            className={inputCls}
-                            placeholder="Hotel name or street & number"
-                          />
-                        </Field>
-                        <Field label="Return drop-off" required>
-                          <input
-                            required
-                            minLength={3}
-                            maxLength={250}
-                            value={returnDropoff}
-                            onChange={updateReturn('dropoff')}
-                            className={inputCls}
-                            placeholder="Airport, hotel name or street & number"
-                          />
-                        </Field>
-                        <Field label="Return flight number">
-                          <input
-                            maxLength={30}
-                            value={returnRide.flight}
-                            onChange={updateReturn('flight')}
-                            className={inputCls}
-                            placeholder="Optional"
-                          />
-                        </Field>
-                        <p className="text-sm leading-relaxed text-muted-foreground sm:col-span-2">
-                          Sent as two rides in one request, €{transfer.price + reverse.price} in total. Each
-                          ride is confirmed and tracked on its own.
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                {returnOption && (
+                  <ReturnRideCard
+                    trip={returnOption}
+                    enabled={addReturn}
+                    onToggle={setAddReturn}
+                    ride={returnRide}
+                    addresses={returnAddress}
+                    onChange={(field, value) => setReturnRide((prev) => ({ ...prev, [field]: value }))}
+                    minDate={form.date}
+                    className="sm:col-span-2"
+                  />
                 )}
                 <ChildSeatField ages={childAges} onChange={setChildAges} />
                 <div className="sm:col-span-2">

@@ -279,14 +279,6 @@
     linear-gradient(to bottom, oklch(0.995 0.003 240) 0%, oklch(0.97 0.015 235) 60%, oklch(0.94 0.03 235) 100%);
 }
 
-.plane-snow {
-  background-image:
-    radial-gradient(circle, oklch(0.8 0.05 240 / 0.55) 1.5px, transparent 2px),
-    radial-gradient(circle, oklch(0.85 0.04 240 / 0.45) 1px, transparent 1.5px);
-  background-size: 90px 90px, 55px 55px;
-  background-position: 0 0, 25px 35px;
-}
-
 .plane-edge {
   background: linear-gradient(to right, transparent, var(--gold), transparent);
   box-shadow: 0 0 24px 4px color-mix(in oklch, var(--gold) 45%, transparent);

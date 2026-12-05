@@ -53,7 +53,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'What vehicles do you use?',
-    a: 'Clean, comfortable, air-conditioned cars: a Ford Mondeo sedan and a Kia Sportage SUV, each for up to 4 passengers and 3 large bags. A passenger van is coming soon. If you are more than 4 people, message us before you book.',
+    a: 'Clean, comfortable, air-conditioned cars: a Ford Mondeo sedan and a Kia Sportage SUV, each for up to 4 passengers and 3 large bags. A passenger van for up to 6 passengers is coming soon. If you are more than 4 people, message us before you book.',
     link: { href: '/fleet', label: 'See the fleet' },
   },
   {

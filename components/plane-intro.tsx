@@ -30,7 +30,6 @@ export function PlaneIntro({ onDone }: { onDone: () => void }) {
       {/* The curtain's bottom edge rides with the plane, so the page is revealed right behind it */}
       <div className="plane-sweep absolute inset-x-0 top-full h-0">
         <div className="plane-curtain absolute inset-x-0 bottom-0 h-[calc(100vh+20rem)]">
-          <div className="plane-snow absolute inset-0" />
           <div className="plane-edge absolute inset-x-0 bottom-0 h-px" />
         </div>
         <div className="absolute left-[46%] top-0 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
