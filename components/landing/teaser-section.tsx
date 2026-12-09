@@ -69,7 +69,7 @@ export function TeaserSection({
           </Link>
         </div>
 
-        <ul data-reveal-stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-reveal-stagger className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
             <li key={item.key}>
               <Link

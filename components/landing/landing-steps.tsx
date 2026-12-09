@@ -28,7 +28,7 @@ export function LandingSteps({
             className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-0.5 rounded-full bg-gold/30 lg:block"
             aria-hidden="true"
           />
-          <ol data-reveal-stagger className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol data-reveal-stagger className="relative grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ icon: Icon, title: stepTitle, text }, index) => (
               <li key={stepTitle} className="group flex flex-col items-center text-center">
                 <span className="relative grid size-14 place-items-center rounded-full bg-card text-gold shadow-lg shadow-primary/10 ring-1 ring-gold/30 transition duration-500 group-hover:-translate-y-1 group-hover:bg-gold group-hover:text-gold-foreground">

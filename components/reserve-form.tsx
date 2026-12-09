@@ -499,7 +499,7 @@ export function ReserveForm({
               : 'Back to the fleet'}
       </Link>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         {/* Subject summary */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="overflow-hidden rounded-3xl border border-gold/40 bg-card luxury-glow">
@@ -723,7 +723,7 @@ export function ReserveForm({
                   </Button>
                 </div>
               ) : (
-              <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+              <form onSubmit={handleSubmit} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {showRoutePicker && <RoutePicker value={routeKey} onChange={chooseRoute} />}
                 {transfer && (
                   <DirectionSwitch

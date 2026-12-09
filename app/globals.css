@@ -217,6 +217,34 @@
   :where(input, select, textarea) {
     scroll-margin-top: calc(var(--site-header-height, 4.5rem) + 3rem);
   }
+  /* Native date/time inputs have an intrinsic minimum width that ignores `width: 100%` on phones
+     and pushes the field past the screen edge. */
+  input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* iOS Safari only. Unlayered so it wins over Tailwind's `text-sm` on form fields. */
+@supports (-webkit-touch-callout: none) {
+  /* iOS zooms the page in when a field under 16px is focused, and the page stays zoomed afterwards. */
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+  /* iOS draws date/time fields with their own centred chrome and a fixed width, and collapses them when empty. */
+  input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-height: 2.75rem;
+    line-height: 1.5;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
 }
 
 @layer utilities {

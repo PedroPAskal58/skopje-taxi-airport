@@ -37,7 +37,7 @@ const groups: { kind: Guide['kind']; id: string; heading: string; note: string; 
     id: 'day-trips',
     heading: 'Day trips',
     note: 'Out and back in a day. The driver waits while you look around.',
-    list: 'grid gap-5 sm:grid-cols-2',
+    list: 'grid grid-cols-1 gap-5 sm:grid-cols-2',
   },
   {
     kind: 'practical',

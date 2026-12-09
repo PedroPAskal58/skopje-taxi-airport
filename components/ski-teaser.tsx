@@ -37,7 +37,7 @@ export function SkiTeaser() {
           </Link>
         </div>
 
-        <ul data-reveal-stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-reveal-stagger className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {skiTransfers.slice(0, FEATURED_COUNT).map((transfer) => (
             <li key={transfer.slug}>
               <Link

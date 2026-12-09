@@ -40,7 +40,7 @@ export default function ContactPage() {
           </p>
         </header>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <ContactMethods />
           <ContactForm />
         </div>

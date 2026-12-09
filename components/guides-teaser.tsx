@@ -47,7 +47,7 @@ export function GuidesTeaser() {
           </Link>
         </div>
 
-        <ul data-reveal-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-reveal-stagger className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {featuredGuides.map((guide) => (
             <li key={guide.slug} className={guide.kind === 'roundup' ? PHOTO_CELL : undefined}>
               <GuideCard guide={guide} />

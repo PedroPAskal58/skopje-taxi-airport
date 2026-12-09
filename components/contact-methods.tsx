@@ -50,9 +50,10 @@ export function ContactMethods() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">{item.label}</span>
+                <span className="block break-all text-sm font-medium text-foreground sm:hidden">{item.value}</span>
                 <span className="block text-xs text-muted-foreground">{item.note}</span>
               </span>
-              <span className="truncate text-right text-sm font-medium text-foreground">{item.value}</span>
+              <span className="hidden min-w-0 truncate text-right text-sm font-medium text-foreground sm:block">{item.value}</span>
             </a>
           </li>
         ))}

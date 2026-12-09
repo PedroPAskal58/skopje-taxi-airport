@@ -207,7 +207,7 @@ export function TransferDetail({ transfer }: { transfer: Transfer }) {
       <section className="border-t border-border bg-secondary/50">
         <div className="mx-auto max-w-4xl px-6 pb-32 pt-14 md:py-14">
           <h2 className="font-serif text-2xl font-semibold text-foreground">{moreTitle}</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {otherTransfers.map((t) => (
               <Link
                 key={t.slug}

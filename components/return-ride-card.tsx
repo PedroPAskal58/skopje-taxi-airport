@@ -90,7 +90,7 @@ export function ReturnRideCard({
         </button>
 
         {enabled && (
-          <div id={panelId} className="grid gap-4 border-t border-gold/30 p-4 sm:grid-cols-2">
+          <div id={panelId} className="grid grid-cols-1 gap-4 border-t border-gold/30 p-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
               <span className={labelCls}>
                 Return date<span className="ml-0.5 text-gold">*</span>

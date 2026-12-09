@@ -148,7 +148,7 @@ export default function UberSkopjePage() {
             <h2 className="mt-14 font-serif text-2xl font-semibold text-foreground md:text-3xl">
               How to book a ride in Skopje without Uber
             </h2>
-            <ol className="mt-6 grid gap-4 md:grid-cols-3">
+            <ol className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
               {steps.map((step, index) => (
                 <li key={step.title} className="rounded-2xl border border-border bg-card p-5">
                   <span className="grid size-8 place-items-center rounded-full bg-gold text-sm font-semibold text-gold-foreground">

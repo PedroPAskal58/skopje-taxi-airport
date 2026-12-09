@@ -146,7 +146,7 @@ export function TransfersToSkopje() {
           </p>
         </div>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {toSkopjeRows.map((transfer) => (
             <li
               key={transfer.slug}

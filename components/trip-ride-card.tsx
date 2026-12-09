@@ -88,7 +88,7 @@ export function TripRideCard({
           </div>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Label htmlFor={id('date')} text="Date">
             <input id={id('date')} type="date" min={bounds.min} max={bounds.max} value={ride.date} onChange={e => onChange({ date: e.target.value })} className={inputCls} />
           </Label>

@@ -56,7 +56,7 @@ export default function RoutesPage() {
               </p>
             </div>
 
-            <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {transfers.map((transfer) => (
                 <li key={transfer.slug}>
                   <Link

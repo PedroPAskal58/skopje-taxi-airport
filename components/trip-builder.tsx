@@ -165,7 +165,7 @@ export function TripBuilder({ childSeat = false }: { childSeat?: boolean }) {
         )}
 
         {step === 1 && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_18rem]">
             <div className="min-w-0">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -252,7 +252,7 @@ export function TripBuilder({ childSeat = false }: { childSeat?: boolean }) {
         )}
 
         {step === 2 && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_18rem]">
             <div className="rounded-3xl border border-border bg-card p-6 md:p-8">
               {savedId ? (
                 <div className="flex flex-col items-start gap-4">
@@ -281,7 +281,7 @@ export function TripBuilder({ childSeat = false }: { childSeat?: boolean }) {
                 <>
                   <h2 className="font-serif text-2xl font-semibold text-foreground">Where should we send your price?</h2>
                   <p className="mt-1 text-sm text-muted-foreground">Free quote. You only confirm if you like the price.</p>
-                  <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <form onSubmit={handleSubmit} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field id="trip-name" label="Full name">
                       <input id="trip-name" required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Your name" className={inputCls} />
                     </Field>

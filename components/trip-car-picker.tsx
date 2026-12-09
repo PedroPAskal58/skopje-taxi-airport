@@ -14,7 +14,7 @@ const vehicleOrder: VehicleSlug[] = ['mondeo', 'kia', 'van']
 
 export function TripCarPicker({ value, onChange }: { value: VehicleSlug | null; onChange: (car: VehicleSlug) => void }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {vehicleOrder.map(slug => {
         const v = vehicles[slug]
         const active = value === slug

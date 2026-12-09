@@ -19,7 +19,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-4xl px-6 py-14">
           <h2 className="font-serif text-2xl font-semibold text-foreground">More travel guides</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {related.map((other) => (
               <GuideCard key={other.slug} guide={other} />
             ))}

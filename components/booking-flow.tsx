@@ -380,7 +380,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
             <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-gold">
               <Car className="size-4" aria-hidden="true" /> Step 1 · Choose your car
             </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {vehicleOrder.map((slug) => {
                 const v = vehicles[slug]
                 const active = chosenCar === slug
@@ -633,7 +633,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
 
         {/* STEP 3 — details */}
         {step === 3 && (
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr]">
             {/* Summary */}
             <aside className="lg:sticky lg:top-24 lg:self-start">
               <div className="overflow-hidden rounded-3xl border border-gold/40 bg-card luxury-glow">
@@ -740,7 +740,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                     and this {serviceType}, so we always know exactly what you booked and when.
                   </p>
 
-                  <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <form onSubmit={handleSubmit} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {isTransferBooking && selectedTransfer && (
                       <DirectionSwitch
                         transfer={selectedTransfer}
