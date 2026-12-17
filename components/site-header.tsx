@@ -13,6 +13,7 @@ import {
   Snowflake,
   Route,
   BookOpen,
+  Newspaper,
   CircleHelp,
   Star,
   ShieldCheck,
@@ -35,6 +36,7 @@ const infoLinks = [
   { label: 'Prices', href: '/prices', description: 'Price list and how to pay', icon: BadgeEuro },
   { label: 'Why us', href: '/why-us', description: 'How we compare with a local taxi or the bus', icon: ShieldCheck },
   { label: 'Guides', href: '/guides', description: 'Travel tips, prices and border info', icon: BookOpen },
+  { label: 'Blog', href: '/blog', description: 'Stories about the places we drive to', icon: Newspaper },
   { label: 'FAQ', href: '/faq', description: 'Pickup, payment and child seats', icon: CircleHelp },
   { label: 'Reviews', href: '/reviews', description: 'What our guests say', icon: Star },
 ]

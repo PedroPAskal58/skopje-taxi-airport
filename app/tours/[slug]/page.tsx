@@ -4,6 +4,7 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { TourDetail } from '@/components/tour-detail'
 import { JsonLd } from '@/components/json-ld'
+import { getPostsForTour, postPath } from '@/lib/blog'
 import { site, tourList, tours, type TourSlug } from '@/lib/site'
 import { breadcrumbList, fitDescription, fitTitle, pageMetadata } from '@/lib/seo'
 import { businessRef } from '@/lib/structured-data'
@@ -82,12 +83,15 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
   const tour = getTour(slug)
   if (!tour) notFound()
 
+  const posts = await getPostsForTour(tour.slug)
+  const stories = posts.map((post) => ({ title: post.title, href: postPath(post) }))
+
   return (
     <>
       <SiteHeader />
       <main>
         <JsonLd data={tourJsonLd(tour)} />
-        <TourDetail tour={tour} />
+        <TourDetail tour={tour} stories={stories} />
       </main>
       <SiteFooter />
     </>

@@ -7,6 +7,9 @@ const AUTO_TARGETS = 'main section > *, main > section, footer > *'
 // Opt-in targets animate even inside an already-revealing parent:
 // data-reveal="left|right|zoom|grow" on one element, data-reveal-stagger on a grid to cascade its children.
 const EXPLICIT_TARGETS = '[data-reveal], [data-reveal-stagger] > *'
+// Opt-out: data-reveal="none" keeps an element and everything inside it still. Long-form text is
+// read while scrolling, so fading each paragraph in gets in the reader's way.
+const STILL = '[data-reveal="none"]'
 const STAGGER_STEP_MS = 90
 const REVEAL_SETTLE_MS = 1300
 
@@ -55,6 +58,7 @@ export function ScrollReveal() {
       const seen = new Set<Element>()
       const register = (el: HTMLElement, explicit: boolean) => {
         if (seen.has(el)) return
+        if (el.closest(STILL)) return
         if (!explicit && el.closest('.reveal-pending, .reveal-shown')) return
         seen.add(el)
         // Content already on screen at load stays put so the page never flashes empty.

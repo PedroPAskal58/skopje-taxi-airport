@@ -22,6 +22,7 @@ export const nav = [
   { label: 'Prices', href: '/prices' },
   { label: 'Why us', href: '/why-us' },
   { label: 'Guides', href: '/guides' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Fleet', href: '/fleet' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Reviews', href: '/reviews' },
@@ -169,18 +170,18 @@ export const tours: Record<TourSlug, Tour> = {
     title: 'Kokino Megalithic Observatory — Bronze Age Astronomy',
     metaTitle: 'Kokino Observatory Day Trip from Skopje | Private Tour',
     description:
-      "Visit one of the world's oldest astronomical observatories, ranked 4th by NASA — a breathtaking Bronze Age site 90 km from Skopje.",
+      "Visit one of the world's oldest astronomical observatories, featured on a NASA poster — a breathtaking Bronze Age site 90 km from Skopje.",
     metaDescription:
-      'Private half-day trip from Skopje to Kokino, a 3,800-year-old megalithic observatory ranked 4th in the world by NASA.',
+      'Private half-day trip from Skopje to Kokino, a 3,800-year-old megalithic observatory featured on a NASA poster of ancient sites.',
     price: 120,
     duration: '4–5 hours',
     pax: 'Up to 4 passengers',
     image: '/images/tour-kokino.webp',
     alt: 'Kokino megalithic observatory rock formations on a mountain plateau',
     about:
-      'Kokino is a 3,800-year-old megalithic observatory that NASA ranked among the oldest in the world. Set on a volcanic hilltop about 90 km from Skopje, its carved stone markers were used by Bronze Age people to track the sun and moon. The views over the surrounding valleys are unforgettable — a short, scenic drive with a genuine sense of discovery.',
+      'Kokino is a 3,800-year-old megalithic observatory, one of fifteen ancient sites that NASA featured on a poster in 2005. Set on a volcanic hilltop about 90 km from Skopje, its carved stone markers were used by Bronze Age people to track the sun and moon. The views over the surrounding valleys are unforgettable — a short, scenic drive with a genuine sense of discovery.',
     highlights: [
-      'One of the world\u2019s oldest observatories (ranked 4th by NASA)',
+      'One of the world\u2019s oldest observatories (featured on a NASA poster)',
       'Bronze Age stone thrones and celestial markers',
       'Panoramic views over the northern Macedonian countryside',
       'A relaxed half-day, great alongside another trip',

@@ -13,9 +13,18 @@ export type ArticleCardProps = {
   category: string
   title: string
   meta: string
+  sizes?: string
 }
 
-export function ArticleCard({ href, image, alt, category, title, meta }: ArticleCardProps) {
+export function ArticleCard({
+  href,
+  image,
+  alt,
+  category,
+  title,
+  meta,
+  sizes = '(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw',
+}: ArticleCardProps) {
   return (
     <Link
       href={href}
@@ -26,7 +35,7 @@ export function ArticleCard({ href, image, alt, category, title, meta }: Article
           src={image}
           alt={alt}
           fill
-          sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+          sizes={sizes}
           className="object-cover transition duration-500 group-hover:scale-105"
         />
       </div>

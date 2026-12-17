@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Tag, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Newspaper, Tag, Users } from 'lucide-react'
 import { site, tourList, type Tour } from '@/lib/site'
 import { getGuidesForTour } from '@/lib/guides'
 import { MobileBookingBar } from '@/components/mobile-booking-bar'
@@ -8,7 +8,9 @@ import { RouteSection } from '@/components/route-section'
 import { Itinerary } from '@/components/itinerary'
 import { tourStops } from '@/lib/route-places'
 
-export function TourDetail({ tour }: { tour: Tour }) {
+export type TourStory = { title: string; href: string }
+
+export function TourDetail({ tour, stories = [] }: { tour: Tour; stories?: TourStory[] }) {
   const otherTours = tourList.filter((t) => t.slug !== tour.slug).slice(0, 3)
   const guides = getGuidesForTour(tour)
 
@@ -85,6 +87,29 @@ export function TourDetail({ tour }: { tour: Tour }) {
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4 transition hover:text-gold"
                     >
                       Read the guide: {guide.title} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {stories.length > 0 && (
+            <section className="mt-10 rounded-2xl border border-border bg-card p-6">
+              <h2 className="flex items-center gap-2 font-semibold text-foreground">
+                <Newspaper className="size-5 text-gold" aria-hidden="true" /> Background reading
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                The history behind {stories.length > 1 ? 'the places' : 'the place'} on this tour, from our blog.
+              </p>
+              <ul className="mt-4 flex flex-col gap-3">
+                {stories.map((story) => (
+                  <li key={story.href}>
+                    <Link
+                      href={story.href}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4 transition hover:text-gold"
+                    >
+                      Read the story: {story.title} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                     </Link>
                   </li>
                 ))}

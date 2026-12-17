@@ -2,13 +2,15 @@ import type { MetadataRoute } from 'next'
 import { site, tourList, allTransfers } from '@/lib/site'
 import { isSkiTransfer } from '@/lib/ski-transfers'
 import { guides, guideUpdated } from '@/lib/guides'
+import { getPosts, postImageUrls, postPath, postUpdated } from '@/lib/blog'
 import { CONTENT_UPDATED } from '@/lib/seo'
 
 const seasonalPages = new Set(['/ski-transfers'])
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date(CONTENT_UPDATED)
-  const staticPages = ['', '/ski-transfers', '/tours', '/transfers', '/routes', '/fleet', '/faq', '/reviews', '/contact', '/book', '/build-trip', '/uber-skopje', '/why-us', '/guides', '/prices', '/skopje-airport-taxi-child-seat']
+  const staticPages = ['', '/ski-transfers', '/tours', '/transfers', '/routes', '/fleet', '/faq', '/reviews', '/contact', '/book', '/build-trip', '/uber-skopje', '/why-us', '/guides', '/blog', '/prices', '/skopje-airport-taxi-child-seat']
+  const posts = await getPosts()
 
   return [
     ...staticPages.map((path) => ({
@@ -28,6 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(guideUpdated(guide)),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
+    })),
+    ...posts.map((post) => ({
+      url: `${site.url}${postPath(post)}`,
+      lastModified: new Date(postUpdated(post) ?? CONTENT_UPDATED),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+      images: postImageUrls(post),
     })),
     ...allTransfers.filter((transfer) => !transfer.templated).map((transfer) => ({
       url: `${site.url}/transfers/${transfer.slug}`,
