@@ -1,12 +1,13 @@
 ---
 title: "Skopje: a stone bridge, a stopped clock and three earthquakes"
-description: "What Skopje is and how it came to be: a Roman city lost in 518, a bridge from the 1450s, an Ottoman bazaar and a station clock stopped at 5:17 in July 1963."
+description: "Skopje's station clock stopped at 5:17 on 26 July 1963. The city's story through its Stone Bridge, Old Bazaar, Kale Fortress and three earthquakes."
 date: '2026-12-16'
 status: published
 category: The capital
 metaTitle: 'Skopje: Stone Bridge, Old Bazaar, Kale Fortress & History'
 image: /images/blog-skopje.webp
-imageAlt: Stone bridge of rounded arches crossing a shallow river, with people walking across, city buildings on the far bank and a wooded ridge behind
+imageAlt: Illustration of a stone bridge of rounded arches crossing a shallow river, with people walking across, city buildings on the far bank and a wooded ridge behind
+imageCaption: AI-generated illustration.
 tags:
   - Skopje
   - Skopje history
@@ -37,7 +38,7 @@ tours:
 
 On the front of a half-ruined railway station in the centre of Skopje there is a clock. Its hands point to 5:17, and they have pointed there since the morning of 26 July 1963, when an earthquake that lasted twenty seconds brought down most of the city around it. Less than a kilometre away, a stone bridge built five centuries earlier was still standing.
 
-This is Skopje, the capital of North Macedonia. Three great earthquakes have struck it, in 518, 1555 and 1963, and in 1689 a general burned it on purpose. It was rebuilt after each of them, and something from every version of the city is still there to see.
+Skopje, the capital of North Macedonia, has been struck by three great earthquakes, in 518, 1555 and 1963, and in 1689 a general burned it on purpose. It was rebuilt after each of them, and something from every version of the city is still there to see.
 
 ## Where is Skopje?
 
@@ -47,7 +48,7 @@ At the 2021 census it had 526,502 people, more than a quarter of the country.
 
 The name has changed very little in two thousand years. The Romans called the place Scupi. In Macedonian it is Skopje and in Albanian Shkup, and under the Ottomans it was Üsküb.
 
-To the south the city ends at Mount Vodno, 1,066 metres high. To the west, the Treska River joins the Vardar a short way after it leaves [Matka Canyon](/blog/matka-canyon).
+To the south the city ends at [Mount Vodno](/blog/vodno), 1,066 metres high. To the west, the Treska River joins the Vardar a short way after it leaves [Matka Canyon](/blog/matka-canyon).
 
 ## The first city, lost in 518
 
@@ -59,7 +60,7 @@ Something similar happened at [Stobi](/blog/stobi), further down the Vardar, whe
 
 ## A fortress made from the old city
 
-![Long stone rampart with round and square towers along the top of a grassy hill, with red roofs and city buildings below and a mountain ridge behind](/images/blog-skopje-fortress.webp)
+![Long stone rampart with round and square towers along the top of a grassy hill, with red roofs and city buildings below and a mountain ridge behind](/images/blog-skopje-fortress.webp "AI-generated illustration.")
 
 The hill they moved to is the highest point in the centre. The fortress on it is known simply as Kale, the Turkish word for “fortress”.
 
@@ -83,7 +84,7 @@ The bridge and the fortress both appear on the city's coat of arms.
 
 ## The Old Bazaar
 
-![Cobbled lane between low whitewashed shops with tiled roofs and wooden shutters, small café tables outside and a minaret above the rooftops](/images/blog-skopje-bazaar.webp)
+![Cobbled lane between low whitewashed shops with tiled roofs and wooden shutters, small café tables outside and a minaret above the rooftops](/images/blog-skopje-bazaar.webp "AI-generated illustration.")
 
 Across the bridge, the streets narrow and the paving turns to cobbles. There was a merchants' quarter here by the 12th century. Under the Ottomans it grew into one of the largest bazaars in the Balkans, with around thirty mosques and inns for the caravans that came through.
 
@@ -135,11 +136,11 @@ The second is in Macedonia Square: a bronze warrior on a rearing horse, 14.5 met
 
 The project was argued over from the day it was announced, in 2010, both for its cost and for its style, and it was halted in 2018. The statues are still there.
 
-On the slope of Vodno, below the cross, is something much older: the Church of St. Panteleimon in the village of Gorno Nerezi, with frescoes painted in 1164. It is [a stop on the way to Matka](/tours/matka-village-panteleimon).
+On the slope of Vodno, below the cross, is something much older: the [Church of St. Panteleimon in Gorno Nerezi](/blog/church-of-st-panteleimon-gorno-nerezi), with frescoes painted in 1164. It is [a stop on the way to Matka](/tours/matka-village-panteleimon).
 
 ## Seeing Skopje
 
-The centre is small enough to walk. From the old station, Macedonia Street leads past the Mother Teresa house to the square in about ten minutes. The Stone Bridge starts at the far side of the square, the Old Bazaar begins where the bridge ends, and the fortress is on the hill above the bazaar.
+The centre is small enough to walk. From the old station, Macedonia Street leads past the Mother Teresa house to the square in about ten minutes. The Stone Bridge starts at the far side of the square, the Old Bazaar begins where the bridge ends, and Kale Fortress is on the hill above the bazaar.
 
 Half a day is enough for all of it. Allow longer for the museums and for coffee in the bazaar.
 

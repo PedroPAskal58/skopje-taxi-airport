@@ -220,6 +220,13 @@ export default function PricesPage() {
               nameLabel="Route"
               rows={transferRows}
             />
+            <p className={paragraph}>
+              Going to a town that is not on this list? The{' '}
+              <Link href="/calculator" className={textLink}>
+                price calculator
+              </Link>{' '}
+              shows the price from Skopje Airport or Skopje to any town in North Macedonia.
+            </p>
 
             <PriceListTable
               id="to-skopje"

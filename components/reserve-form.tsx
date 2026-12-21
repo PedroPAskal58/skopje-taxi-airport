@@ -5,7 +5,15 @@ import { BookingPhoneField } from '@/components/booking-phone-field'
 import { BookingScheduleFields } from '@/components/booking-schedule-fields'
 import { validateBookingDetails } from '@/lib/booking-validation'
 import { formatPickupDate } from '@/lib/booking-time'
-import { emptyReturn, returnAddresses, validateRoundTrip, type ReturnRide, type RoundTrip } from '@/lib/round-trip'
+import {
+  emptyReturn,
+  returnAddresses,
+  roundTripIntro,
+  roundTripPrice,
+  validateRoundTrip,
+  type ReturnRide,
+  type RoundTrip,
+} from '@/lib/round-trip'
 import { ReturnRideCard } from '@/components/return-ride-card'
 import { ChildSeatField } from '@/components/child-seat-field'
 import { BookingHoneypot } from '@/components/booking-honeypot'
@@ -123,6 +131,11 @@ export function ReserveForm({
   transfer: initialTransfer,
   childSeat,
   airportPickup,
+  initialPickup,
+  initialDropoff,
+  initialPassengers,
+  initialReturn,
+  initialNotes,
 }: {
   car?: VehicleSlug
   tour?: TourSlug
@@ -131,6 +144,11 @@ export function ReserveForm({
   transfer?: string
   childSeat?: boolean
   airportPickup?: boolean
+  initialPickup?: string
+  initialDropoff?: string
+  initialPassengers?: string
+  initialReturn?: boolean
+  initialNotes?: string
 }) {
   const [routeKey, setRouteKey] = useState(
     initialTransfer
@@ -236,7 +254,7 @@ export function ReserveForm({
   const flightLabel = airportDropoff ? 'Departure flight' : 'Flight number'
 
   const reverse = getReverse(transfer)
-  const [addReturn, setAddReturn] = useState(false)
+  const [addReturn, setAddReturn] = useState(!!initialReturn)
   const [returnRide, setReturnRide] = useState<ReturnRide>(emptyReturn)
   const returnRequestId = useRef<string | null>(null)
 
@@ -275,6 +293,7 @@ export function ReserveForm({
     params.delete('transfer')
     params.delete('tour')
     params.delete('pickup')
+    params.delete('to')
     params.set(kind, slug)
     window.history.replaceState(null, '', `?${params}`)
   }
@@ -283,14 +302,14 @@ export function ReserveForm({
     name: '',
     phone: '',
     email: '',
-    pickup: startsAtAirport ? SKOPJE_AIRPORT_PICKUP : defaultPickup(transfer),
-    dropoff: defaultDropoff(transfer),
+    pickup: startsAtAirport ? SKOPJE_AIRPORT_PICKUP : initialPickup ?? defaultPickup(transfer),
+    dropoff: initialDropoff ?? defaultDropoff(transfer),
     destination: '',
     date: '',
     time: '',
-    passengers: '',
+    passengers: initialPassengers ?? '',
     flight: '',
-    notes: '',
+    notes: initialNotes ?? '',
   })
   const [childAges, setChildAges] = useState<string[]>(childSeat ? [''] : [])
   const childSeatSummary = describeChildSeats(childAges.join(','))
@@ -302,6 +321,7 @@ export function ReserveForm({
 
   const returnOption: RoundTrip | null = transfer && reverse ? { outbound: transfer, back: reverse } : null
   const roundTrip = addReturn ? returnOption : null
+  const tripPrice = roundTrip ? roundTripPrice(roundTrip) : null
   const returnAddress = returnOption
     ? returnAddresses(returnRide, returnOption, form)
     : { pickup: '', dropoff: '' }
@@ -317,7 +337,7 @@ export function ReserveForm({
     const car = vehicles[chosenCar]
     const { outbound, back } = roundTrip
     return buildRoundTripMessage({
-      intro: `I'd like to book a round trip: ${outbound.route} and back (€${outbound.price} each way, €${outbound.price + back.price} in total).`,
+      intro: roundTripIntro(roundTrip),
       legs: [
         {
           label: 'Outbound',
@@ -609,13 +629,13 @@ export function ReserveForm({
                         </dd>
                       </div>
                     )}
-                    {roundTrip ? (
+                    {tripPrice ? (
                       <div className="flex justify-between gap-4">
                         <dt className="text-muted-foreground">Total price</dt>
                         <dd className="text-right font-semibold text-gold">
-                          €{roundTrip.outbound.price + roundTrip.back.price}
+                          €{tripPrice.total}
                           <span className="block text-xs font-normal text-muted-foreground">
-                            2 rides × €{subject.price}
+                            2 rides × €{subject.price}, less €{tripPrice.discount} return discount
                           </span>
                         </dd>
                       </div>

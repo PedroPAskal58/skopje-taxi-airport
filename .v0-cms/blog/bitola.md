@@ -1,12 +1,13 @@
 ---
 title: "Bitola: twelve consuls, a film camera and a ticket to a lost theatre"
-description: "What Bitola is and how it came to be: a city founded by Philip II, a theatre found after its ticket, twelve consulates and the Balkans' first film camera."
+description: "Bitola, 170 km south of Skopje, has been Heraclea, Monastir and the City of Consuls. Its Roman theatre was found 37 years after a ticket for one of its seats."
 date: '2026-12-16'
 status: published
 category: Cities of the south
 metaTitle: 'Bitola: Širok Sokak, Heraclea Lyncestis, Manaki & History'
 image: /images/blog-bitola.webp
-imageAlt: Stone-paved pedestrian street lined with pastel two-storey town houses, iron balconies and café terraces, with a stone clock tower and wooded hills at its far end
+imageAlt: Illustration of a stone-paved pedestrian street lined with pastel two-storey town houses, iron balconies and café terraces, with a stone clock tower and wooded hills at its far end
+imageCaption: AI-generated illustration.
 tags:
   - Bitola
   - Heraclea Lyncestis
@@ -36,7 +37,7 @@ tours:
 
 In 1931 a small piece of bone turned up in the Roman ruins on the southern edge of Bitola. It was a theatre ticket, for a seat in the fourteenth row. Nobody knew where the theatre was. It was found in 1968, thirty-seven years later, under the hillside above the ruins.
 
-This is Bitola. A city has stood here under three names: Heraclea for the Macedonian kings and the Romans, Monastir for the Ottomans, and Bitola on the map since 1913. In its best years twelve countries kept consuls here, and two brothers with a photography studio on the main street brought the first film camera to the Balkans.
+A city has stood here under three names: Heraclea for the Macedonian kings and the Romans, Monastir for the Ottomans, and Bitola on the map since 1913. In its best years twelve countries kept consuls here, and two brothers with a photography studio on the main street brought the first film camera to the Balkans.
 
 ## Where is Bitola?
 
@@ -56,7 +57,7 @@ The Romans took Macedonia in the 2nd century BC and turned the route into a pave
 
 ## A ticket and its theatre
 
-![Semicircular rows of pale stone seats set into a grassy hillside around a paved orchestra, with low ruined walls in front and a wide plain and mountains behind](/images/blog-bitola-theatre.webp)
+![Semicircular rows of pale stone seats set into a grassy hillside around a paved orchestra, with low ruined walls in front and a wide plain and mountains behind](/images/blog-bitola-theatre.webp "AI-generated illustration.")
 
 The theatre was built into the hill in the middle of the town under the emperor Hadrian, who ruled from 117 to 138, and it came into use under his successor, Antoninus Pius. It had twenty rows of seats and room for about 2,500 people. The theatre at Stobi held nearly three times as many.
 
@@ -70,7 +71,7 @@ The bone ticket of 1931 was the first proof that Heraclea had had a theatre at a
 
 ## The dog under the fig tree
 
-![Floor mosaic of fruit trees with birds in the branches, a deer and a reddish dog tied to a fig tree, inside a plaited border, among low ruined stone walls](/images/blog-bitola-mosaic.webp)
+![Floor mosaic of fruit trees with birds in the branches, a deer and a reddish dog tied to a fig tree, inside a plaited border, among low ruined stone walls](/images/blog-bitola-mosaic.webp "AI-generated illustration.")
 
 From the 4th century Heraclea was the seat of a bishop. One of them, Evagrius, is named in the acts of the church council held at Serdica, now Sofia, in 343. The churches stand below the theatre: a Small Basilica, a Great Basilica and a bishop's residence, all with mosaic floors.
 
@@ -98,7 +99,7 @@ The slab was found in 1956, when an old mosque was pulled down. It had been used
 
 The Ottomans took the town in the 1380s and held it until 1912. The oldest buildings in the centre are theirs. The Bezisten, the covered market, was built in the 15th century by Kara Daut Pasha, with four iron gates and, by the 19th century, more than eighty shops under its domes. The Ishak Çelebi Mosque dates from 1506 and is the largest in the city. The Yeni Mosque, from 1558, is now an art gallery.
 
-The clock tower is 33 metres high. The present tower was put up in the 1830s, and the English painter Edward Lear drew it in 1848. The story told about it is that the authorities collected 60,000 eggs from the villages and mixed them into the mortar. That is twice the number said to have gone into the paint of [the Painted Mosque in Tetovo](/blog/painted-mosque-tetovo) in the same decade.
+Bitola's clock tower is 33 metres high. The present tower was put up in the 1830s, and the English painter Edward Lear drew it in 1848. The story told about it is that the authorities collected 60,000 eggs from the villages and mixed them into the mortar. That is twice the number said to have gone into the paint of [the Painted Mosque in Tetovo](/blog/painted-mosque-tetovo) in the same decade.
 
 In 1836 Monastir became the seat of the governor of Rumelia, the Ottoman province that covered much of the Balkans, and it stayed a provincial capital until the end. It was a garrison town as well. A military high school opened in 1847, and in 1896 it took in a boy from Thessaloniki named Mustafa Kemal. He is better known as Atatürk, the founder of modern Turkey. The school building is now the city museum, and one room in it is kept in his memory.
 
@@ -114,7 +115,7 @@ About a dozen countries have a consulate in Bitola today. Most of them are honor
 
 ## Camera 300
 
-Yanaki and Milton Manaki were Aromanians, born in 1878 and 1882 in Avdella, a mountain village that is now in Greece. In 1905 they opened a photography studio on the main street of Monastir.
+The Manaki brothers, Yanaki and Milton, were Aromanians, born in 1878 and 1882 in Avdella, a mountain village that is now in Greece. In 1905 they opened a photography studio on the main street of Monastir.
 
 The same year Yanaki travelled to London and bought a film camera from the Charles Urban Trading Company. It was a Bioscope, and it has been known ever since as Camera 300. With it the brothers filmed their grandmother Despina, said to be 114 years old, spinning wool in Avdella. The film lasts about a minute. It is regarded as the first ever shot in the Balkans.
 
@@ -140,7 +141,7 @@ Monastir had a large community of Sephardic Jews, descended from families expell
 
 ## The mountain behind the city
 
-Baba Mountain rises straight from the edge of the city to 2,601 metres at Pelister peak. In 1948 its slopes became the first national park in Yugoslavia, a year before [Mavrovo](/blog/mavrovo).
+Baba Mountain rises straight from the edge of the city to 2,601 metres at Pelister peak. In 1948 its slopes became Pelister National Park, the first national park in Yugoslavia, a year before [Mavrovo](/blog/mavrovo).
 
 The park was made for a tree. The molika, or Macedonian pine, grows only in the mountains of the Balkans. The German botanist August Grisebach found it on Pelister in 1839 and gave it its scientific name. Its forests cover the slopes between about 1,200 and 1,600 metres, and some of the trees are more than 200 years old.
 

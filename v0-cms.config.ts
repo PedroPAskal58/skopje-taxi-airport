@@ -32,11 +32,23 @@ export default defineConfig({
           .string()
           .meta({ title: 'Category', description: 'Small label above the title, e.g. "Nature near Skopje".' })
           .default('Places'),
+        panoramic: z.boolean().meta({
+          title: 'Panoramic feature',
+          description: 'Show this story first among posts from the same day. Use a short title and a wide cover with the subject on the right.',
+        }).default(false),
         imageAlt: z
           .string()
           .meta({
             title: 'Cover image description',
             description: 'What the photo shows. Read out by screen readers and used by Google Images.',
+          })
+          .optional(),
+        imageCaption: z
+          .string()
+          .meta({
+            title: 'Cover image caption',
+            description:
+              'Printed under the cover picture in the article. Use it for a photo credit, or to say the picture is an illustration.',
           })
           .optional(),
         metaTitle: z

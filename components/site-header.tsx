@@ -18,6 +18,7 @@ import {
   Star,
   ShieldCheck,
   BadgeEuro,
+  Calculator,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { nav, tourList, transfers } from '@/lib/site'
@@ -34,6 +35,7 @@ const transferExtras = [
 
 const infoLinks = [
   { label: 'Prices', href: '/prices', description: 'Price list and how to pay', icon: BadgeEuro },
+  { label: 'Price calculator', href: '/calculator', description: 'Price to any town in Macedonia', icon: Calculator },
   { label: 'Why us', href: '/why-us', description: 'How we compare with a local taxi or the bus', icon: ShieldCheck },
   { label: 'Guides', href: '/guides', description: 'Travel tips, prices and border info', icon: BookOpen },
   { label: 'Blog', href: '/blog', description: 'Stories about the places we drive to', icon: Newspaper },

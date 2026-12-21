@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import { formatDate } from 'v0-cms/react'
 import { JournalRunningHead } from '@/components/blog/journal-masthead'
-import { PostBody } from '@/components/blog/post-body'
+import { PanoramicCover } from '@/components/blog/panoramic-cover'
+import { PostBody, figureCaption } from '@/components/blog/post-body'
 import { PostTours } from '@/components/blog/post-tours'
 import { StoryList, kicker } from '@/components/blog/stories'
 import { SmoothAnchor } from '@/components/smooth-anchor'
@@ -24,19 +25,13 @@ function Separator() {
   return <span aria-hidden="true">·</span>
 }
 
-export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: BlogPost[] }) {
+function ClassicCover({ post }: { post: BlogPost }) {
   const image = postImage(post)
-  const { intro, sections } = postSections(post.body)
-  const { facts, date } = post.data
+  const { date, imageCaption } = post.data
   const updated = postUpdated(post)
-  const showContents = sections.length > 1
-  // The opening paragraphs and the sections are separate rows so that on narrow screens the facts and
-  // contents fall between them; on wide screens the sidebar spans both rows and stays beside the text.
-  const splitBody = Boolean(intro) && sections.length > 0
 
   return (
-    // Long-form text is read while scrolling, so nothing in the article fades in.
-    <article data-reveal="none" className="pb-16 md:pb-24">
+    <>
       <JournalRunningHead title={post.title} />
 
       <header className="mx-auto max-w-6xl px-6 pt-10 md:pt-14">
@@ -75,7 +70,7 @@ export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: Bl
         </p>
       </header>
 
-      <div className="mx-auto mt-8 max-w-6xl px-6 md:mt-10">
+      <figure className="mx-auto mt-8 max-w-6xl px-6 md:mt-10">
         <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-video lg:aspect-[21/9]">
           <Image
             src={image.url}
@@ -86,7 +81,29 @@ export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: Bl
             className="object-cover"
           />
         </div>
-      </div>
+        {imageCaption && <figcaption className={figureCaption}>{imageCaption}</figcaption>}
+      </figure>
+    </>
+  )
+}
+
+export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: BlogPost[] }) {
+  const { intro, sections } = postSections(post.body)
+  const { facts, panoramic, imageCaption } = post.data
+  const showContents = sections.length > 1
+  // The opening paragraphs and the sections are separate rows so that on narrow screens the facts and
+  // contents fall between them; on wide screens the sidebar spans both rows and stays beside the text.
+  const splitBody = Boolean(intro) && sections.length > 0
+
+  return (
+    // Long-form text is read while scrolling, so nothing in the article fades in.
+    <article data-reveal="none" className="pb-16 md:pb-24">
+      {panoramic ? <PanoramicCover post={post} /> : <ClassicCover post={post} />}
+      {panoramic && imageCaption && (
+        <div className="mx-auto max-w-6xl px-6">
+          <p className={figureCaption}>{imageCaption}</p>
+        </div>
+      )}
 
       <div
         className={cn(

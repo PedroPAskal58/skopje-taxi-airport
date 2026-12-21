@@ -1124,7 +1124,7 @@ export const routeGuides: Guide[] = [
     summary: [
       `About ${t.km} and ${t.time} by car, around Skopje on the ring road.`,
       `€${t.price} per car, with the driver waiting in arrivals.`,
-      'By public transport it is the airport shuttle and then city bus 60.',
+      'By public transport it is the airport shuttle and then bus 60.',
       'Bring denars in cash for boats, kayaks and kiosks.',
     ],
     sections: [
@@ -1137,9 +1137,9 @@ export const routeGuides: Guide[] = [
             text: 'The shuttle runs on a timetable set around flights.',
           },
           {
-            title: 'City bus 60 to Matka',
+            title: 'Bus 60 to Matka',
             meta: '35 to 50 MKD',
-            text: 'Bus 60 has no fixed daily timetable, so check the departures in the JSP Skopje app.',
+            text: 'Bus 60 leaves from the Transport Centre. The timetable is different on weekdays, Saturdays and Sundays, so check the departures for your day on the JSP Skopje website.',
           },
         ],
         after: ['The other way is a taxi into Skopje and a second taxi out to the canyon.'],
@@ -1182,7 +1182,7 @@ export const routeGuides: Guide[] = [
       },
       {
         q: 'Is there a bus from Skopje Airport to Matka?',
-        a: 'Not a direct one. You take the airport shuttle into Skopje for 199 denars, then city bus 60 to the canyon for 35 to 50 denars.',
+        a: 'Not a direct one. You take the airport shuttle into Skopje for 199 denars, then bus 60 to the canyon for 35 to 50 denars.',
       },
       {
         q: 'What happens if my flight is delayed?',

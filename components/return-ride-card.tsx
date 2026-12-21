@@ -4,7 +4,7 @@ import { useId } from 'react'
 import { ArrowRight, Plus, Repeat2, X } from 'lucide-react'
 import { bookingDateBounds } from '@/lib/booking-validation'
 import { endsAtSkopjeAirport, hasLockedAirportPickup, pickupArea } from '@/lib/transfers'
-import type { ReturnAddresses, ReturnRide, RoundTrip } from '@/lib/round-trip'
+import { roundTripPrice, type ReturnAddresses, type ReturnRide, type RoundTrip } from '@/lib/round-trip'
 
 const inputCls =
   'w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-gold focus:ring-2 focus:ring-gold/30'
@@ -32,6 +32,7 @@ export function ReturnRideCard({
   const panelId = useId()
   const bounds = bookingDateBounds()
   const { outbound, back } = trip
+  const price = roundTripPrice(trip)
   const set = (field: keyof ReturnRide) => (e: React.ChangeEvent<HTMLInputElement>) => onChange(field, e.target.value)
 
   return (
@@ -154,11 +155,12 @@ export function ReturnRideCard({
             </label>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-border bg-background px-4 py-3 sm:col-span-2">
               <span className="text-sm text-muted-foreground">
-                Outbound €{outbound.price} + return €{back.price}
+                Outbound €{outbound.price} + return €{back.price}{' '}
+                <span className="whitespace-nowrap">− €{price.discount} return discount</span>
               </span>
               <span className="text-sm font-semibold text-foreground">
                 Round trip total{' '}
-                <span className="font-serif text-lg text-gold">€{outbound.price + back.price}</span>
+                <span className="font-serif text-lg text-gold">€{price.total}</span>
               </span>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground sm:col-span-2">

@@ -30,7 +30,11 @@ export const nav = [
   { label: 'My bookings', href: '/bookings' },
 ]
 
-export const footerNav = [...nav, { label: 'Child seats', href: '/skopje-airport-taxi-child-seat' }]
+export const footerNav = [
+  ...nav,
+  { label: 'Price calculator', href: '/calculator' },
+  { label: 'Child seats', href: '/skopje-airport-taxi-child-seat' },
+]
 
 export type VehicleSlug = 'mondeo' | 'kia' | 'van'
 
@@ -146,19 +150,19 @@ export const tours: Record<TourSlug, Tour> = {
     image: '/images/tour-stobi.webp',
     alt: 'Ancient Roman ruins and columns at the Stobi archaeological site',
     about:
-      'A full-day Macedonia archaeology tour. Stobi was a thriving Roman city where you walk among mosaic floors, a preserved amphitheatre and early Christian basilicas. Then on to Heraclea Lyncestis near Bitola, founded by Philip II of Macedon, famous for its stunning floor mosaics and Roman theatre. A relaxed, story-rich day for anyone who loves history.',
+      'A full-day Macedonia archaeology tour. Stobi was a Roman city where you walk among mosaic floors, the remains of a Roman theatre and early Christian basilicas. Then on to Heraclea Lyncestis near Bitola, founded by Philip II of Macedon, with its floor mosaics and Roman theatre. Your driver waits at each site, so you go at your own pace.',
     highlights: [
-      'Roman city of Stobi — mosaics, basilicas and amphitheatre',
+      'Roman city of Stobi — mosaics, basilicas and theatre',
       'Heraclea Lyncestis, founded by Philip II of Macedon',
-      'Some of the finest early Christian floor mosaics in the Balkans',
+      'Early Christian floor mosaics at both sites',
       'Comfortable stops and lunch along the way',
     ],
     itinerary: [
       { title: 'Pickup — Your location in Skopje', text: 'Early start from ~8:30 AM' },
       { title: 'Drive through the Vardar valley', text: 'About 1 hour south to Stobi' },
-      { title: 'Stobi Archaeological Site', text: 'Mosaics, basilicas and the Roman amphitheatre' },
+      { title: 'Stobi Archaeological Site', text: 'Mosaics, basilicas and the Roman theatre' },
       { title: 'Scenic drive & lunch', text: 'Wine country stop on the way (own arrangement)' },
-      { title: 'Heraclea Lyncestis', text: 'Roman theatre and famous floor mosaics near Bitola' },
+      { title: 'Heraclea Lyncestis', text: 'Roman theatre and floor mosaics near Bitola' },
       { title: 'Drop-off — Return to Skopje', text: 'Arrives back in the early evening' },
     ],
     important:
@@ -170,7 +174,7 @@ export const tours: Record<TourSlug, Tour> = {
     title: 'Kokino Megalithic Observatory — Bronze Age Astronomy',
     metaTitle: 'Kokino Observatory Day Trip from Skopje | Private Tour',
     description:
-      "Visit one of the world's oldest astronomical observatories, featured on a NASA poster — a breathtaking Bronze Age site 90 km from Skopje.",
+      "Visit one of the world's oldest astronomical observatories, featured on a NASA poster — a Bronze Age site on a volcanic hilltop 90 km from Skopje.",
     metaDescription:
       'Private half-day trip from Skopje to Kokino, a 3,800-year-old megalithic observatory featured on a NASA poster of ancient sites.',
     price: 120,
@@ -179,7 +183,7 @@ export const tours: Record<TourSlug, Tour> = {
     image: '/images/tour-kokino.webp',
     alt: 'Kokino megalithic observatory rock formations on a mountain plateau',
     about:
-      'Kokino is a 3,800-year-old megalithic observatory, one of fifteen ancient sites that NASA featured on a poster in 2005. Set on a volcanic hilltop about 90 km from Skopje, its carved stone markers were used by Bronze Age people to track the sun and moon. The views over the surrounding valleys are unforgettable — a short, scenic drive with a genuine sense of discovery.',
+      'Kokino is a 3,800-year-old megalithic observatory, one of fifteen ancient sites that NASA featured on a poster in 2005. Set on a volcanic hilltop about 90 km from Skopje, its carved stone markers were used by Bronze Age people to track the sun and moon. A gentle 20-minute walk leads to the top, with views over the valleys of the northern Macedonian countryside.',
     highlights: [
       'One of the world\u2019s oldest observatories (featured on a NASA poster)',
       'Bronze Age stone thrones and celestial markers',
@@ -212,7 +216,7 @@ export const tours: Record<TourSlug, Tour> = {
     image: '/images/tour-ohrid.webp',
     alt: 'Lake Ohrid with the Church of St. John at Kaneo',
     about:
-      'Ohrid is the jewel of Macedonia — a UNESCO World Heritage town on the shore of one of the oldest and deepest lakes in Europe, over three million years old. Wander the cobbled old town, visit the iconic Church of St. John at Kaneo perched above the water, explore the hilltop Samuel\u2019s Fortress and the ancient theatre, and enjoy free time by the lake. Your private driver handles the scenic ~170 km journey each way so you can simply relax and take it in.',
+      'Ohrid is a UNESCO World Heritage town on the shore of one of the oldest and deepest lakes in Europe, over three million years old. Wander the cobbled old town, visit the Church of St. John at Kaneo on its cliff above the water, explore the hilltop Samuel\u2019s Fortress and the ancient theatre, and enjoy free time by the lake. Your private driver handles the scenic ~170 km journey each way so you can simply relax and take it in.',
     highlights: [
       'UNESCO-listed old town and lakefront',
       'Church of St. John at Kaneo — the postcard view of Ohrid',
@@ -224,7 +228,7 @@ export const tours: Record<TourSlug, Tour> = {
       { title: 'Pickup — Your location in Skopje', text: 'Comfortable start from ~8:00 AM' },
       { title: 'Scenic drive to Ohrid', text: 'Relaxed ~2h 30m drive across North Macedonia' },
       { title: 'Ohrid Old Town & Bazaar', text: 'Cobbled streets, cafés and the lakeside promenade' },
-      { title: 'Church of St. John at Kaneo', text: 'The iconic cliffside church above the lake' },
+      { title: 'Church of St. John at Kaneo', text: 'The cliffside church above the lake' },
       { title: "Samuel's Fortress & Ancient Theatre", text: 'Panoramic views over Lake Ohrid' },
       { title: 'Free time by the lake', text: 'Optional boat ride and lunch (own arrangement)' },
       { title: 'Drop-off — Return to Skopje', text: 'Arrives back in the evening' },
@@ -238,7 +242,7 @@ export const tours: Record<TourSlug, Tour> = {
     title: 'Matka Canyon & Macedonian Village, Saint Panteleimon',
     metaTitle: 'Matka Canyon, Village & St. Panteleimon Tour from Skopje',
     description:
-      'The 12th-century Church of St. Panteleimon, an authentic Macedonian village, and free time at the stunning Matka Canyon.',
+      'The 12th-century Church of St. Panteleimon, the stone-house village of Gorno Nerezi, and free time at Matka Canyon.',
     metaDescription:
       'Private tour from Skopje to the 12th-century Church of St. Panteleimon, the village of Gorno Nerezi and Matka Canyon.',
     price: 80,
@@ -250,7 +254,7 @@ export const tours: Record<TourSlug, Tour> = {
       'A slower, more local take on the Matka area. Start high above Skopje at the Church of St. Panteleimon, whose 1164 frescoes are among the most important in Byzantine art, then wind down to the village of Gorno Nerezi — stone houses, quiet lanes and a village café for Turkish coffee. Finish at Matka Canyon with free time for a walk along the water or a boat ride.',
     highlights: [
       'St. Panteleimon frescoes — a milestone of Byzantine painting',
-      'Stroll through the authentic village of Gorno Nerezi',
+      'Stroll through the village of Gorno Nerezi',
       'Coffee or homemade lunch at a village café',
       'Free time at Matka Canyon, optional boat ride',
     ],
@@ -300,7 +304,7 @@ export const tours: Record<TourSlug, Tour> = {
     tag: 'Balkan Tour',
     title: 'Kosovo Day Trip from Skopje: Pristina & Prizren',
     description:
-      'A full private day trip to Kosovo — free time to explore the capital Pristina and the beautiful Ottoman old town of Prizren.',
+      'A full private day trip to Kosovo — free time to explore the capital Pristina and the Ottoman old town of Prizren.',
     metaDescription:
       'Private Kosovo day trip from Skopje with free time in the capital Pristina and the Ottoman old town of Prizren, door to door.',
     price: 180,
@@ -332,7 +336,7 @@ export const tours: Record<TourSlug, Tour> = {
     title: 'Bigorski Monastery, Mavrovo – St. Nicholas & Ohrid St. Naum',
     metaTitle: 'Mavrovo, Bigorski Monastery & St. Naum Day Tour from Skopje',
     description:
-      'A full private day west: Mavrovo Lake and its submerged church, the stunning Bigorski Monastery, and St. Naum on Lake Ohrid.',
+      'A full private day west: Mavrovo Lake and its submerged church, Bigorski Monastery and its carved walnut iconostasis, and St. Naum on Lake Ohrid.',
     metaDescription:
       'Private day tour from Skopje to Mavrovo Lake and its submerged church, Bigorski Monastery and St. Naum on Lake Ohrid.',
     price: 240,
@@ -341,7 +345,7 @@ export const tours: Record<TourSlug, Tour> = {
     image: '/images/tour-mavrovo.webp',
     alt: 'Half-submerged church of St. Nicholas in Mavrovo Lake',
     about:
-      'The great western loop through Mavrovo National Park. Stop at the half-flooded Church of St. Nicholas rising from Mavrovo Lake, continue down the Radika gorge to Bigorski Monastery and its legendary carved iconostasis, then drive on to the southern tip of Lake Ohrid for the springs and peacocks of St. Naum.',
+      'The great western loop through Mavrovo National Park. Stop at the half-flooded Church of St. Nicholas rising from Mavrovo Lake, continue down the Radika gorge to Bigorski Monastery and its carved walnut iconostasis, then drive on to the southern tip of Lake Ohrid for the springs and peacocks of St. Naum.',
     highlights: [
       'Submerged Church of St. Nicholas on Mavrovo Lake',
       'Bigorski Monastery and its carved walnut iconostasis',
@@ -364,7 +368,7 @@ export const tours: Record<TourSlug, Tour> = {
     title: 'Tetovo, Ohrid & Bitola Full-Day Tour from Skopje',
     metaTitle: 'Skopje to Tetovo, Ohrid & Bitola | Full-Day Private Tour',
     description:
-      "The famous Painted Mosque of Tetovo, free time in UNESCO Ohrid, and an evening stroll down Bitola's Shirok Sokak.",
+      "The Painted Mosque of Tetovo, free time in UNESCO Ohrid, and an evening stroll down Bitola's Shirok Sokak.",
     metaDescription:
       "Full-day private tour from Skopje: the Painted Mosque of Tetovo, UNESCO Ohrid and an evening on Bitola's Shirok Sokak.",
     price: 240,

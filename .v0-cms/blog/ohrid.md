@@ -1,12 +1,13 @@
 ---
 title: "Ohrid: the oldest lake in Europe and the school on its shore"
-description: "What Ohrid is and how it came to be: a lake 1.36 million years old, a school opened in 886, frescoes saved by whitewash and the springs of St. Naum."
+description: "Lake Ohrid has existed for 1.36 million years. On its shore are Ohrid's old town, a school opened in 886, frescoes kept under whitewash and St. Naum."
 date: '2026-12-16'
 status: published
 category: Lakes and old towns
 metaTitle: 'Ohrid: Lake, Old Town, Churches, St. Naum & History'
 image: /images/blog-ohrid.webp
-imageAlt: Old town of Ohrid rising from the lake shore, with white houses, a brick church and a fortress wall on the hilltop
+imageAlt: Illustration of the old town of Ohrid rising from the lake shore, with white houses, a brick church and a fortress wall on the hilltop
+imageCaption: AI-generated illustration.
 tags:
   - Ohrid
   - Lake Ohrid
@@ -37,7 +38,7 @@ tours:
 
 At its clearest, the water of Lake Ohrid lets you see 22 metres down. The lake itself goes down 288. It has been here without a break for 1.36 million years, longer than any other lake in Europe. On its north-eastern shore a small town climbs a hill, and on that hill, in the year 886, a monk opened a school that is said to have taught 3,500 people to read and write in their own language.
 
-This is Ohrid. Much of what people come to see in the town was at some point buried, painted over or turned into something else, and then found again. The lake has been there the whole time.
+Much of what people come to see in Ohrid was at some point buried, painted over or turned into something else, and then found again. The lake has been there the whole time.
 
 ## Where is Ohrid?
 
@@ -61,7 +62,7 @@ The better known of the two, the Ohrid trout, is on the 2-denar coin. It was fis
 
 ## The theatre under the houses
 
-![Curved rows of stone seats in an ancient theatre among old-town houses, with the lake in the distance](/images/blog-ohrid-theatre.webp)
+![Curved rows of stone seats in an ancient theatre among old-town houses, with the lake in the distance](/images/blog-ohrid-theatre.webp "AI-generated illustration.")
 
 The town is far younger than the lake, and it is still one of the oldest in Europe. In antiquity it was called Lychnidos, a name that probably means “city of light”, and it stood on the Via Egnatia, the Roman road from the Adriatic coast to Constantinople. The name Ohrid is first recorded in 879.
 
@@ -105,7 +106,7 @@ The church on every postcard is St. John at Kaneo, on a cliff above the water. N
 
 ## St. Naum and the springs
 
-![An empty wooden rowing boat on clear spring water with the bottom visible, between banks of reeds and trees](/images/blog-ohrid-springs.webp)
+![An empty wooden rowing boat on clear spring water with the bottom visible, between banks of reeds and trees](/images/blog-ohrid-springs.webp "AI-generated illustration.")
 
 At the southern end of the lake, 29 km from the town and close to the Albanian border, is the monastery of St. Naum. Naum was Clement's companion from Moravia. He founded the monastery in 905 and is buried in its church, where visitors press an ear to the stone of his tomb. The story is that his heart can still be heard beating.
 
@@ -115,7 +116,7 @@ About half the water that enters Lake Ohrid comes from springs like these along 
 
 Once it is in Lake Ohrid, water stays for about 70 years on average. What does not evaporate leaves by the only outlet, the Black Drin at Struga, on its way to the Adriatic.
 
-St. Naum is too far to add to a walk round the old town, but [one day trip from Skopje](/tours/tetovo-ohrid-naum) goes on to it after Ohrid.
+St. Naum is too far to add to a walk round the old town. You can get [from Ohrid to St. Naum by boat, bus or taxi](/blog/ohrid-to-st-naum-monastery), and [one day trip from Skopje](/tours/tetovo-ohrid-naum) stops at both.
 
 ## Listed twice, and warned
 
@@ -125,7 +126,7 @@ It has come with warnings. Since 2019 UNESCO's advisers have recommended moving 
 
 ## Visiting Ohrid
 
-The old town is small, steep and cobbled, and it is easiest seen from the top down. Start at the Upper Gate, beside the theatre and the Perivleptos church, and climb to the fortress. From there a path leads down through the pines to Plaošnik and on to Kaneo, and a boardwalk along the foot of the cliff brings you back towards St. Sophia and the harbour.
+Ohrid's old town is small, steep and cobbled, and it is easiest seen from the top down. Start at the Upper Gate, beside the theatre and the Perivleptos church, and climb to the fortress. From there a path leads down through the pines to Plaošnik and on to Kaneo, and a boardwalk along the foot of the cliff brings you back towards St. Sophia and the harbour.
 
 Wear shoes with a good grip. Most of the churches and the fortress charge a small entrance fee, paid in denars, and shoulders and knees should be covered inside the churches.
 

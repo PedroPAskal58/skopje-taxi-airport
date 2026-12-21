@@ -33,7 +33,15 @@ import { BookingCountdownPreview } from '@/components/booking-countdown-preview'
 import { PickupPointChoice } from '@/components/pickup-point-choice'
 import { DirectionSwitch } from '@/components/direction-switch'
 import { ReturnRideCard } from '@/components/return-ride-card'
-import { emptyReturn, returnAddresses, validateRoundTrip, type ReturnRide, type RoundTrip } from '@/lib/round-trip'
+import {
+  emptyReturn,
+  returnAddresses,
+  roundTripIntro,
+  roundTripPrice,
+  validateRoundTrip,
+  type ReturnRide,
+  type RoundTrip,
+} from '@/lib/round-trip'
 import { skiTransfers } from '@/lib/ski-transfers'
 import {
   dropoffPointLabels,
@@ -124,6 +132,7 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
   const reverse = isTransferBooking ? getReverse(selectedTransfer) : undefined
   const returnOption: RoundTrip | null = selectedTransfer && reverse ? { outbound: selectedTransfer, back: reverse } : null
   const roundTrip = addReturn ? returnOption : null
+  const tripPrice = roundTrip ? roundTripPrice(roundTrip) : null
   const returnAddress = returnOption
     ? returnAddresses(returnRide, returnOption, { pickup: form.pickup, dropoff: transferDropoff })
     : { pickup: '', dropoff: '' }
@@ -198,9 +207,10 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
   const subjectName =
     serviceType === 'tour' ? selectedTour?.title ?? '' : selectedTransfer?.route ?? ''
 
-  function buildRoundTripText({ outbound, back }: RoundTrip, ids: { outbound: string; back: string }) {
+  function buildRoundTripText(trip: RoundTrip, ids: { outbound: string; back: string }) {
+    const { outbound, back } = trip
     return buildRoundTripMessage({
-      intro: `I'd like to book a round trip: ${outbound.route} and back (€${outbound.price} each way, €${outbound.price + back.price} in total).`,
+      intro: roundTripIntro(trip),
       legs: [
         {
           label: 'Outbound',
@@ -696,13 +706,13 @@ export function BookingFlow({ initialCar }: { initialCar?: VehicleSlug }) {
                         </dd>
                       </div>
                     )}
-                    {roundTrip ? (
+                    {roundTrip && tripPrice ? (
                       <div className="flex justify-between gap-4">
                         <dt className="text-muted-foreground">Total price</dt>
                         <dd className="text-right font-semibold text-gold">
-                          €{roundTrip.outbound.price + roundTrip.back.price}
+                          €{tripPrice.total}
                           <span className="block text-xs font-normal text-muted-foreground">
-                            2 rides × €{roundTrip.outbound.price}
+                            2 rides × €{roundTrip.outbound.price}, less €{tripPrice.discount} return discount
                           </span>
                         </dd>
                       </div>

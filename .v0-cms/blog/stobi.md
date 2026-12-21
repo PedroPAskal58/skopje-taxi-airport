@@ -1,12 +1,13 @@
 ---
 title: "Stobi: the Roman city that took its theatre apart"
-description: "What Stobi is and how it ended: a Roman city where two rivers meet, with a 7,000-seat theatre, a synagogue under a church and a peacock on the 10-denar coin."
+description: "Stobi, an hour south of Skopje, was a Roman city with a 7,000-seat theatre and mosaic floors. Its people took the theatre apart to build a wall and a church."
 date: '2026-12-16'
 status: published
 category: Ancient sites
-metaTitle: 'Stobi: Roman Theatre, Mosaics, Synagogue & History'
+metaTitle: 'Stobi Archaeological Site: Roman Theatre, Mosaics & History'
 image: /images/blog-stobi.webp
-imageAlt: Row of weathered marble columns among the low ruined walls of a Roman city on a dry plain
+imageAlt: Illustration of a row of weathered marble columns among the low ruined walls of a Roman city on a dry plain
+imageCaption: AI-generated illustration.
 tags:
   - Stobi
   - Stobi archaeological site
@@ -35,7 +36,7 @@ tours:
 
 About an hour south of Skopje, the motorway to Greece runs straight past a Roman city. It had a theatre for 7,000 people, coins struck in its own name and, in 388, an emperor in residence. Then its people took the theatre apart, seat by seat, and used the marble to build a city wall and a church.
 
-This is Stobi. People lived here for at least eight hundred years, and towards the end it was the capital of a Roman province. Most of what stands today was put up by its last few generations, often out of pieces of what came before.
+People lived at Stobi for at least eight hundred years, and towards the end it was the capital of a Roman province. Most of what stands today was put up by its last few generations, often out of pieces of what came before.
 
 ## Where is Stobi?
 
@@ -59,7 +60,7 @@ The best-known person to come from Stobi never ruled anything. John of Stobi, St
 
 ## A theatre built for gladiators
 
-![Curved rows of worn marble seats rising around the orchestra of a ruined Roman theatre](/images/blog-stobi-theatre.webp)
+![Curved rows of worn marble seats rising around the orchestra of a ruined Roman theatre](/images/blog-stobi-theatre.webp "AI-generated illustration.")
 
 The theatre stands on the southern edge of the city. Most ancient theatres in the region were cut into a steep hillside. This one was built on gently sloping ground, with the seating held up by a system of curved and radiating walls.
 
@@ -83,7 +84,7 @@ The church underneath dates from the first half or the middle of the 4th century
 
 ## The peacocks in the baptistery
 
-![Floor mosaic of two peacocks facing a two-handled cup beside a round stone font](/images/blog-stobi-mosaic.webp)
+![Floor mosaic of two peacocks facing a two-handled cup beside a round stone font](/images/blog-stobi-mosaic.webp "AI-generated illustration.")
 
 On the south side of the basilica, reached by a flight of steps, is the baptistery. It is a small building with a plan like a four-leaf clover, once roofed with a dome, and it has a sunken font in the middle. Its floor is probably the best-known mosaic in the country. Peacocks stand on either side of a two-handled cup, and deer on either side of another.
 
@@ -115,7 +116,7 @@ Towards the end of the 6th century, with Slavs and Avars moving through the Balk
 
 ## Visiting Stobi
 
-The site takes between 45 minutes and two hours to walk round, depending on how long you stand over the mosaics. There is a visitor centre, a café, free parking and a free audio guide to download. All of it is open to the sky, so bring water and a hat in summer.
+The archaeological site of Stobi takes between 45 minutes and two hours to walk round, depending on how long you stand over the mosaics. There is a visitor centre, a café, free parking and a free audio guide to download. All of it is open to the sky, so bring water and a hat in summer.
 
 The digging has not finished. In the autumn of 2026 archaeologists were at work at both the theatre and the Theodosian Palace.
 

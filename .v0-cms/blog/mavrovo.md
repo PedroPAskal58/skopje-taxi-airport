@@ -1,12 +1,13 @@
 ---
 title: "Mavrovo: the church in the lake and the monastery down the gorge"
-description: "What Mavrovo is and how it came to be: a dam begun in 1947, a church flooded in 1953, Bigorski Monastery and a walnut screen carved with 500 figures."
+description: "A church has stood in Mavrovo Lake since 1953. Further down the gorge, Bigorski Monastery keeps a walnut iconostasis carved with more than 500 figures."
 date: '2026-12-16'
 status: published
 category: Mountains and monasteries
 metaTitle: 'Mavrovo: Sunken Church, Lake, Bigorski Monastery & History'
 image: /images/blog-mavrovo.webp
-imageAlt: Ruined stone church with a square bell tower standing in shallow water at the edge of a mountain lake, with a village and wooded hills on the far shore
+imageAlt: Illustration of a ruined stone church with a square bell tower standing in shallow water at the edge of a mountain lake, with a village and wooded hills on the far shore
+imageCaption: AI-generated illustration.
 tags:
   - Mavrovo
   - Mavrovo Lake
@@ -35,7 +36,7 @@ tours:
 
 In the mountains west of Skopje a stone church stands in a lake. After a wet spring the water comes up past its doorways, and only the walls and the bell tower show above it. By the end of a dry summer the church is back on a meadow, and people walk in through the door and look up at the sky where the roof used to be.
 
-This is Mavrovo. The lake was made to turn turbines, and the church has stood in it since 1953. Further down the same valley is the monastery of St. John Bigorski, where a team of woodcarvers spent six years on a single screen of walnut. The masons who built the church, the painter of its icons and the men who carved the screen all came from the villages of one mountain district.
+Mavrovo Lake was made to turn turbines, and the church has stood in it since 1953. Further down the same valley is Bigorski Monastery, where a team of woodcarvers spent six years on a single screen of walnut. The masons who built the church, the painter of its icons and the men who carved the screen all came from the villages of one mountain district.
 
 ## Where is Mavrovo?
 
@@ -77,7 +78,7 @@ A bishop once proposed taking the church apart and putting it up again above the
 
 ## A lynx, a waterfall and a beech forest
 
-The park takes in parts of three mountain ranges, Šar, Korab and Bistra, and the gorge the Radika has cut between them, which is more than 25 km long.
+Mavrovo National Park takes in parts of three mountain ranges, Šar, Korab and Bistra, and the gorge the Radika has cut between them, which is more than 25 km long.
 
 Its best-known animal is one that almost no visitor sees. The Balkan lynx is one of the rarest wild cats in Europe. Only a few dozen adults are thought to be left, in North Macedonia and Albania, and Mavrovo is their main refuge. The lynx is on the 5-denar coin, as [the peacock of Stobi](/blog/stobi) is on the 10. Bears, wolves and otters live in the park as well.
 
@@ -85,7 +86,7 @@ On Korab the Dlaboka River drops more than 100 metres in a single fall, the high
 
 ## The monastery named after its stone
 
-![Stone and whitewashed monastery buildings with timber balconies and stone-slab roofs around a small domed church and a bell tower, on a wooded slope above a deep gorge](/images/blog-mavrovo-monastery.webp)
+![Stone and whitewashed monastery buildings with timber balconies and stone-slab roofs around a small domed church and a bell tower, on a wooded slope above a deep gorge](/images/blog-mavrovo-monastery.webp "AI-generated illustration.")
 
 Below the dam the road follows the Mavrovska down to the Radika and turns south through the gorge towards Debar. About 30 km from the lake, on the slope above the river, is the monastery of St. John the Baptist. Everyone calls it Bigorski. Bigor is the local word for tufa, the soft, porous stone it is built of.
 
@@ -99,7 +100,7 @@ Most of what Bigorski is known for was done under one abbot, Arsenij, who led it
 
 ## Five hundred figures in walnut
 
-![Panels of dark walnut carved in deep relief with vines, grapes, birds and small scenes of human figures, between twisted columns below gilded icon frames](/images/blog-mavrovo-iconostasis.webp)
+![Panels of dark walnut carved in deep relief with vines, grapes, birds and small scenes of human figures, between twisted columns below gilded icon frames](/images/blog-mavrovo-iconostasis.webp "AI-generated illustration.")
 
 An iconostasis is the screen of icons that stands between the altar and the rest of an Orthodox church. The one at Bigorski was carved between 1829 and 1835. The master was Petre Filipovski, called Garkata after his village, Gari. With him were his brother Marko, Makarij Frčkovski from Galičnik and several other carvers.
 

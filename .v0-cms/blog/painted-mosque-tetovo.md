@@ -1,12 +1,13 @@
 ---
 title: "The Painted Mosque of Tetovo: two sisters, a pasha and 30,000 eggs"
-description: "What the Painted Mosque of Tetovo is and who made it: two sisters in the 15th century, a pasha in 1833, painters from Debar and a story about 30,000 eggs."
+description: "Two sisters paid for the Painted Mosque of Tetovo, the Šarena Džamija. A pasha rebuilt it in 1833, and the story of its painted walls involves 30,000 eggs."
 date: '2026-12-16'
 status: published
 category: Ottoman heritage
 metaTitle: 'Painted Mosque Tetovo: Paintings, Türbe, Hammam & History'
 image: /images/blog-painted-mosque.webp
-imageAlt: Small square mosque with walls covered in painted floral panels, a tiled roof and a slender stone minaret, in a walled garden below wooded hills
+imageAlt: Illustration of a small square mosque with walls covered in painted floral panels, a tiled roof and a slender stone minaret, in a walled garden below wooded hills
+imageCaption: AI-generated illustration.
 tags:
   - Painted Mosque of Tetovo
   - Šarena Džamija
@@ -36,7 +37,7 @@ tours:
 
 On the bank of the Pena River in Tetovo there is a small mosque that is painted all over. Panels of flowers, stars and knots cover its outer walls from the ground to the eaves, row above row. The inside is painted too, the ceiling included, and one of the pictures shows Mecca.
 
-This is the Šarena Džamija, the Painted Mosque. By tradition, two sisters paid for it in the 15th century. A pasha rebuilt it in 1833 and brought painters from Debar to decorate it, and the story told about their work involves 30,000 eggs.
+It is the Šarena Džamija, the Painted Mosque of Tetovo. By tradition, two sisters paid for it in the 15th century. A pasha rebuilt it in 1833 and brought painters from Debar to decorate it, and the story told about their work involves 30,000 eggs.
 
 ## Where is the Painted Mosque?
 
@@ -50,7 +51,7 @@ Tetovo is on the road from Skopje to Ohrid, so most visitors see the mosque as [
 
 ## The mosque two sisters paid for
 
-![Open eight-sided stone tomb with pointed arches and a tiled roof in a rose garden, with a wall of painted panels behind it](/images/blog-painted-mosque-turbe.webp)
+![Open eight-sided stone tomb with pointed arches and a tiled roof in a rose garden, with a wall of painted panels behind it](/images/blog-painted-mosque-turbe.webp "AI-generated illustration.")
 
 The usual account is that the first mosque here was built in 1438, to a design by an architect named Isak Bey. Some sources give 1495 instead, and no document from the time settles it.
 
@@ -82,7 +83,7 @@ Without the paint, the building would be plain. It is square, about ten metres a
 
 ## Flowers, towns and a view of Mecca
 
-![Interior of a mosque with every wall and the wooden ceiling painted with flowers and small landscapes, and a wooden gallery along one side](/images/blog-painted-mosque-interior.webp)
+![Interior of a mosque with every wall and the wooden ceiling painted with flowers and small landscapes, and a wooden gallery along one side](/images/blog-painted-mosque-interior.webp "AI-generated illustration.")
 
 Inside there is hardly a bare surface. Garlands, vases of flowers and geometric borders run across the walls, the wooden gallery and the ceiling.
 

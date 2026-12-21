@@ -9,7 +9,7 @@ const seasonalPages = new Set(['/ski-transfers'])
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date(CONTENT_UPDATED)
-  const staticPages = ['', '/ski-transfers', '/tours', '/transfers', '/routes', '/fleet', '/faq', '/reviews', '/contact', '/book', '/build-trip', '/uber-skopje', '/why-us', '/guides', '/blog', '/prices', '/skopje-airport-taxi-child-seat']
+  const staticPages = ['', '/ski-transfers', '/tours', '/transfers', '/routes', '/fleet', '/faq', '/reviews', '/contact', '/book', '/build-trip', '/uber-skopje', '/why-us', '/guides', '/blog', '/prices', '/calculator', '/skopje-airport-taxi-child-seat']
   const posts = await getPosts()
 
   return [

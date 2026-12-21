@@ -4,7 +4,8 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { ReserveForm } from '@/components/reserve-form'
 import { tours, vehicles, type TourSlug, type VehicleSlug } from '@/lib/site'
-import { getTransfer } from '@/lib/transfers'
+import { SKOPJE_AIRPORT_PICKUP, getTransfer } from '@/lib/transfers'
+import { towns } from '@/lib/macedonia-towns'
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -19,17 +20,41 @@ export const metadata: Metadata = {
 export default async function ReservePage({
   searchParams,
 }: {
-  searchParams: Promise<{ car?: string; tour?: string; transfer?: string; childSeat?: string; pickup?: string }>
+  searchParams: Promise<{
+    car?: string
+    tour?: string
+    transfer?: string
+    childSeat?: string
+    pickup?: string
+    to?: string
+    passengers?: string
+    trip?: string
+  }>
 }) {
-  const { car, tour, transfer, childSeat, pickup } = await searchParams
+  const { car, tour, transfer, childSeat, pickup, to, passengers, trip } = await searchParams
   const withChildSeat = childSeat === '1'
+  // The price calculator sends its Return choice along, so the form opens on the trip that was quoted.
+  const withReturn = trip === 'return'
+  const initialPassengers = typeof passengers === 'string' && /^[1-4]$/.test(passengers) ? passengers : undefined
 
   if (transfer === 'custom') {
+    // The price calculator sends its route along. Only a town it knows is prefilled.
+    const town = towns.find((candidate) => candidate.name === to)
+    // A custom request has no return section, so the ride back is asked for in the notes.
+    const returnNote = town && withReturn ? `Return trip: I also need the ride back from ${town.name}.` : undefined
     return (
       <>
         <SiteHeader />
         <main>
-          <ReserveForm key="transfer:custom" customTransfer childSeat={withChildSeat} />
+          <ReserveForm
+            key="transfer:custom"
+            customTransfer
+            childSeat={withChildSeat}
+            initialPickup={town && pickup === 'airport' ? SKOPJE_AIRPORT_PICKUP : undefined}
+            initialDropoff={town?.name}
+            initialPassengers={initialPassengers}
+            initialNotes={returnNote}
+          />
         </main>
         <SiteFooter />
       </>
@@ -42,7 +67,15 @@ export default async function ReservePage({
       <>
         <SiteHeader />
         <main>
-          <ReserveForm key={`transfer:${transfer}`} transfer={transfer} car={carSlug} childSeat={withChildSeat} airportPickup={pickup === 'airport'} />
+          <ReserveForm
+            key={`transfer:${transfer}`}
+            transfer={transfer}
+            car={carSlug}
+            childSeat={withChildSeat}
+            airportPickup={pickup === 'airport'}
+            initialPassengers={initialPassengers}
+            initialReturn={withReturn}
+          />
         </main>
         <SiteFooter />
       </>

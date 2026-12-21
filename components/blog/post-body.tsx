@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 
 type Photo = Extract<PostBlock, { type: 'image' }>
 
+export const figureCaption = 'border-b border-border py-2 text-pretty text-sm leading-relaxed text-muted-foreground'
+
 function PostFigure({ src, alt, caption }: Photo) {
   return (
     <figure>
@@ -16,11 +18,7 @@ function PostFigure({ src, alt, caption }: Photo) {
           <img src={src} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
         )}
       </div>
-      {caption && (
-        <figcaption className="border-b border-border py-2 text-pretty text-sm leading-relaxed text-muted-foreground">
-          {caption}
-        </figcaption>
-      )}
+      {caption && <figcaption className={figureCaption}>{caption}</figcaption>}
     </figure>
   )
 }

@@ -1,12 +1,13 @@
 ---
 title: "Kokino: four stone thrones and an argument about the sky"
-description: "What Kokino is and why it is argued over: a Bronze Age hilltop near Kumanovo with four stone thrones, notches for the sun and moon, and a NASA poster."
+description: "Four rock-cut thrones face a notched ridge at Kokino, near Kumanovo. What was found there, and why calling it a Bronze Age observatory is still disputed."
 date: '2026-12-14'
 status: published
 category: Ancient sites
 metaTitle: 'Kokino Observatory: Thrones, Sun Markers & History'
 image: /images/blog-kokino.webp
-imageAlt: Bare summit of cracked volcanic rock at sunrise above rolling hills
+imageAlt: Illustration of a bare summit of cracked volcanic rock at sunrise above rolling hills
+imageCaption: AI-generated illustration.
 tags:
   - Kokino
   - Kokino observatory
@@ -35,7 +36,7 @@ tours:
 
 On a bare hilltop in the north-east of North Macedonia, four seats are cut into the rock in a row. They face a ridge of cracked stone a little higher up, and in that ridge there are notches. On certain mornings of the year, the sun comes up inside one of them.
 
-This is Kokino. It has been called one of the oldest observatories in the world. It has also been turned down for World Heritage status on the grounds that, among so many rocks, some were bound to line up. That argument is a good part of the reason to go.
+Kokino has been called one of the oldest observatories in the world. It has also been turned down for World Heritage status on the grounds that, among so many rocks, some were bound to line up. That argument is a good part of the reason to go.
 
 ## Where is Kokino?
 
@@ -55,7 +56,7 @@ From a distance the summit still looks like any other rocky outcrop, which may b
 
 ## The thrones and the notches
 
-![Four seat-shaped hollows cut side by side into volcanic rock on a hilltop](/images/blog-kokino-thrones.webp)
+![Four seat-shaped hollows cut side by side into volcanic rock on a hilltop](/images/blog-kokino-thrones.webp "AI-generated illustration.")
 
 The site is laid out on two platforms, the upper one 19 metres above the lower. On the lower platform, on the western side, are the four stone seats that everybody calls the thrones. Someone sitting in one looks up at the upper platform, and the top of its rocks serves as the eastern horizon.
 
@@ -65,7 +66,7 @@ They argue that the notches added up to a calendar built on a cycle of 19 years,
 
 ## One morning at the end of July
 
-![The rising sun framed in a notch at the top of a rocky ridge](/images/blog-kokino-sunrise.webp)
+![The rising sun framed in a notch at the top of a rocky ridge](/images/blog-kokino-sunrise.webp "AI-generated illustration.")
 
 One marker is separate from the others: a single block with a notch cut in its top, placed just below the highest point of the hill. According to the same analysis, the sun rises inside that notch in midsummer, on what is now the last day of July. For the people of the Bronze Age, that was the end of the harvest.
 

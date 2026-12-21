@@ -31,7 +31,11 @@ export const feedAlternate = {
 
 export async function getPosts() {
   const posts = await cms.getEntries('blog')
-  return posts.filter((post) => post.data.status === 'published')
+  return posts
+    .filter((post) => post.data.status === 'published')
+    .sort((a, b) =>
+      (b.data.date ?? '').localeCompare(a.data.date ?? '') || Number(b.data.panoramic) - Number(a.data.panoramic),
+    )
 }
 
 export type BlogPost = Awaited<ReturnType<typeof getPosts>>[number]

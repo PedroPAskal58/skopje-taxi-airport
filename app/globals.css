@@ -787,6 +787,27 @@
   }
 }
 
+.story-panorama::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--foreground) 72%, transparent),
+    transparent 22% 30%,
+    color-mix(in srgb, var(--foreground) 55%, transparent) 45%,
+    var(--foreground) 70%
+  );
+}
+
+@media (min-width: 40rem) {
+  .story-panorama::before {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--foreground) 75%, transparent), color-mix(in srgb, var(--foreground) 48%, transparent) 38%, transparent 69%),
+      linear-gradient(0deg, color-mix(in srgb, var(--foreground) 32%, transparent), transparent 65%);
+  }
+}
+
 /* Blog post text. v0-cms renders the Markdown without classes, so its elements are styled here.
    The blog is set like a printed feature: serif text, a drop cap and ruled pull quotes. */
 .article-body {
@@ -889,4 +910,18 @@
   font-weight: 600;
   line-height: 0.8;
   color: var(--foreground);
+}
+
+.calc-route {
+  stroke-dasharray: 1;
+  animation: calc-route-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes calc-route-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-route { animation: none; }
 }

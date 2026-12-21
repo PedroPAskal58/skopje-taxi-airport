@@ -5,7 +5,7 @@ export const DEFAULT_IMAGE = { url: '/og-image-1200x630.png', width: 1200, heigh
 
 // The day the indexable pages last changed. Search engines ignore sitemap dates that move on
 // every deploy, so bump this only when page content changes.
-export const CONTENT_UPDATED = '2026-12-16'
+export const CONTENT_UPDATED = '2026-12-18'
 
 const MAX_TITLE = 60
 const MAX_DESCRIPTION = 160
