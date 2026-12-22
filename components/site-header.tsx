@@ -87,6 +87,28 @@ export function SiteHeader() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+    const root = document.documentElement
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    // The menu is hidden from `lg` up, so a rotated tablet must not be left with a locked page and no menu.
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false)
+    }
+    const { overflow, scrollbarGutter } = root.style
+    // Where the scrollbar takes up room, keep that room so the page does not jump sideways.
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable'
+    // Lock <html>, not <body>: a body with hidden overflow becomes the sticky header's scroll container,
+    // which takes the header and this menu off the screen on a scrolled page.
+    root.style.overflow = 'hidden'
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => {
+      root.style.overflow = overflow
+      root.style.scrollbarGutter = scrollbarGutter
+      desktop.removeEventListener('change', closeOnDesktop)
+    }
+  }, [open])
+
   return (
     <header ref={headerRef} className="sticky top-0 z-50">
       {introRun > 0 && <PlaneIntro key={introRun} onDone={endIntro} />}
@@ -352,7 +374,8 @@ export function SiteHeader() {
         </div>
 
         {open && (
-          <div className="border-t border-border bg-background lg:hidden">
+          // 65px is the bar above the menu: its 64px row plus the 1px border under this wrapper.
+          <div className="max-h-[calc(100dvh-65px)] overflow-y-auto overscroll-contain border-t border-border bg-background lg:hidden">
             <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-3" aria-label="Mobile">
               {nav.map((item) => (
                 <Link
