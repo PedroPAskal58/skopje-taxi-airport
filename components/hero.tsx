@@ -19,6 +19,7 @@ import { site, tourList } from '@/lib/site'
 import { allTransfers } from '@/lib/transfers'
 import { countWord, skiFromPrice, skiSeason, skiTransfers } from '@/lib/ski-transfers'
 import { isChristmasSeason } from '@/lib/season'
+import { cn } from '@/lib/utils'
 
 const NAMED_RESORTS = 4
 
@@ -30,6 +31,41 @@ const promises = [
 ]
 
 const entrance = (order: number) => ({ '--i': order }) as CSSProperties
+
+function SkiCard({ className }: { className?: string }) {
+  return (
+    <Link
+      href="/ski-transfers"
+      className={cn(
+        'group flex flex-col gap-3 rounded-2xl border p-5 transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:bg-card',
+        className,
+      )}
+    >
+      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-gold-foreground">
+        <Snowflake className="spin-slow size-3.5" aria-hidden="true" />
+        New this winter
+      </span>
+      <span className="font-serif text-2xl font-semibold leading-tight">Skopje to the ski slopes</span>
+      <span className="text-sm leading-relaxed text-foreground/80">
+        Private rides from Skopje Airport to Mavrovo, Brezovica, Bansko, Kopaonik and{' '}
+        {countWord(skiTransfers.length - NAMED_RESORTS)} more resorts. Room planned for your skis, one
+        fixed price per car.
+      </span>
+      <span className="flex items-center justify-between gap-4 border-t border-foreground/15 pt-3 text-sm">
+        <span className="text-foreground/75">
+          from <strong className="text-base text-foreground">€{skiFromPrice}</strong>
+        </span>
+        <span className="inline-flex items-center gap-1 font-semibold text-gold">
+          View ski routes
+          <ArrowUpRight
+            className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </span>
+    </Link>
+  )
+}
 
 export function Hero() {
   const transferOptions = allTransfers.map(({ slug, from, to, price, returnOf, templated }) => ({
@@ -72,7 +108,7 @@ export function Hero() {
           Less ordinary. More Macedonia.
         </p>
 
-        <div className="mx-auto flex min-h-[calc(100svh-61px)] w-full max-w-6xl flex-col justify-center gap-10 px-6 pb-48 pt-16 md:pb-52 md:pt-20 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mx-auto flex min-h-[calc(100svh-61px)] w-full max-w-6xl flex-col justify-center gap-10 px-6 pb-52 pt-16 md:pt-20 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p
               className="rise-in flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-foreground/85"
@@ -145,40 +181,9 @@ export function Hero() {
                 travellers
               </span>
             </Link>
-          </div>
 
-          <div className="rise-in flex max-w-sm flex-col gap-4 lg:items-end" style={entrance(5)}>
-            <Link
-              href="/ski-transfers"
-              className="group flex flex-col gap-3 rounded-2xl border border-card bg-card/90 p-5 shadow-xl shadow-primary/15 transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:bg-card hover:shadow-2xl hover:shadow-primary/20"
-            >
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-gold-foreground">
-                <Snowflake className="spin-slow size-3.5" aria-hidden="true" />
-                New this winter
-              </span>
-              <span className="font-serif text-2xl font-semibold leading-tight">
-                Skopje to the ski slopes
-              </span>
-              <span className="text-sm leading-relaxed text-foreground/80">
-                Private rides from Skopje Airport to Mavrovo, Brezovica, Bansko, Kopaonik and{' '}
-                {countWord(skiTransfers.length - NAMED_RESORTS)} more resorts. Room planned for your
-                skis, one fixed price per car.
-              </span>
-              <span className="flex items-center justify-between gap-4 border-t border-foreground/15 pt-3 text-sm">
-                <span className="text-foreground/75">
-                  from <strong className="text-base text-foreground">€{skiFromPrice}</strong>
-                </span>
-                <span className="inline-flex items-center gap-1 font-semibold text-gold">
-                  View ski routes
-                  <ArrowUpRight
-                    className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </span>
-            </Link>
             {isChristmasSeason() && (
-              <p className="flex flex-col gap-0.5 text-sm lg:items-end lg:text-right">
+              <p className="rise-in mt-4 flex flex-col gap-0.5 text-sm" style={entrance(5)}>
                 <span className="inline-flex items-center gap-1.5 font-medium">
                   <TreePine className="size-4 text-festive-green" aria-hidden="true" />
                   Merry Christmas from Skopje
@@ -187,14 +192,27 @@ export function Hero() {
               </p>
             )}
           </div>
+
+          <div className="rise-in hidden max-w-sm lg:block" style={entrance(5)}>
+            <SkiCard className="border-card bg-card/90 shadow-xl shadow-primary/15 hover:shadow-2xl hover:shadow-primary/20" />
+          </div>
         </div>
       </div>
 
-      <div id="find-transfer" className="relative z-10 mx-auto -mt-40 w-full max-w-6xl scroll-mt-24 px-6">
+      <div
+        id="find-transfer"
+        className="relative z-10 mx-auto -mt-40 flex w-full max-w-6xl scroll-mt-24 flex-col gap-5 px-6"
+      >
         <div className="relative">
-          <HeroSearch transfers={transferOptions} tours={tourOptions} />
+          <HeroSearch
+            transfers={transferOptions}
+            tours={tourOptions}
+            contact={{ whatsapp: site.whatsapp, phoneHref: site.phoneHref }}
+          />
           <SnowBuildup />
         </div>
+        {/* Below lg the hero is one column, so the ski card follows the search box instead of pushing it down. */}
+        <SkiCard className="border-gold/20 bg-card shadow-lg shadow-primary/10 hover:shadow-xl lg:hidden" />
       </div>
 
       <ul className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">

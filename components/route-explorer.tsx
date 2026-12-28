@@ -2,13 +2,48 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Clock, MapPin, Navigation, Plane } from 'lucide-react'
-import { transfers } from '@/lib/site'
+import { ArrowRight, Building2, Clock, MapPin, Navigation, Plane } from 'lucide-react'
+import {
+  getReverse,
+  hasPickupPointChoice,
+  pickupPointLabels,
+  transfers,
+  type PickupPoint,
+  type Transfer,
+} from '@/lib/transfers'
 import { places, toStops } from '@/lib/route-places'
 import { JourneyMap } from '@/components/journey-map'
 import { cn } from '@/lib/utils'
 
-const destinations = transfers.filter((transfer) => places[transfer.to])
+const DEFAULT_SLUG = 'skopje-ohrid'
+
+const pickupPoints: { id: PickupPoint; icon: typeof Plane }[] = [
+  { id: 'airport', icon: Plane },
+  { id: 'city', icon: Building2 },
+]
+
+const fromAirport = transfers.filter((transfer) => places[transfer.to])
+
+// Leaving from the city, the airport becomes a destination and the airport-only rides drop out.
+const cityToAirport = getReverse(
+  fromAirport.find(
+    (transfer) => transfer.from === pickupPointLabels.airport && transfer.to === pickupPointLabels.city,
+  ),
+)
+const fromCity = [
+  ...(cityToAirport ? [cityToAirport] : []),
+  ...fromAirport.filter((transfer) => hasPickupPointChoice(transfer)),
+]
+
+const destinations: Record<PickupPoint, Transfer[]> = { airport: fromAirport, city: fromCity }
+
+const optionClass = (active: boolean) =>
+  cn(
+    'rounded-xl border text-left transition',
+    active
+      ? 'border-gold bg-gold/10 text-foreground'
+      : 'border-border bg-card text-muted-foreground hover:border-gold/40 hover:text-foreground',
+  )
 
 export function RouteExplorer({
   headingLevel: Heading = 'h2',
@@ -17,10 +52,23 @@ export function RouteExplorer({
   headingLevel?: 'h1' | 'h2'
   heading?: string
 }) {
-  const [selectedSlug, setSelectedSlug] = useState('skopje-ohrid')
-  const transfer = destinations.find((item) => item.slug === selectedSlug) ?? destinations[0]
-  const fromName = 'Skopje Airport'
-  const stops = useMemo(() => toStops([fromName, transfer.to]), [transfer.to])
+  const [pickup, setPickup] = useState<PickupPoint>('airport')
+  const [selectedSlug, setSelectedSlug] = useState(DEFAULT_SLUG)
+
+  const options = destinations[pickup]
+  const transfer = options.find((item) => item.slug === selectedSlug) ?? options[0]
+  const fromName = pickupPointLabels[pickup]
+  const stops = useMemo(() => toStops([fromName, transfer.to]), [fromName, transfer.to])
+  const airportStart = pickup === 'airport' && hasPickupPointChoice(transfer)
+
+  function choosePickup(next: PickupPoint) {
+    setPickup(next)
+    const available = destinations[next]
+    if (available.some((item) => item.slug === transfer.slug)) return
+    // Airport to city and city to airport mirror each other. Airport-only rides fall back to the favourite.
+    const mirrored = getReverse(transfer)
+    setSelectedSlug(available.find((item) => item.slug === mirrored?.slug)?.slug ?? DEFAULT_SLUG)
+  }
 
   return (
     <section id="routes" className="scroll-mt-16 border-y border-border bg-card/40">
@@ -31,18 +79,39 @@ export function RouteExplorer({
             {heading}
           </Heading>
           <p className="mt-3 text-pretty text-muted-foreground">
-            Pick a destination to see the road your driver will take, from the arrivals hall to your door.
+            Choose your pickup point and destination to see the road your driver will take, door to door.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Pickup from</p>
-              <p className="mt-2 flex items-center gap-2.5 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-semibold text-foreground">
-                <Plane className="size-4 text-gold" aria-hidden="true" />
-                {fromName}
+              <p id="pickup-label" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Pickup from
               </p>
+              <div role="group" aria-labelledby="pickup-label" className="mt-2 flex flex-wrap gap-2">
+                {pickupPoints.map(({ id, icon: Icon }) => {
+                  const active = id === pickup
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => choosePickup(id)}
+                      aria-pressed={active}
+                      className={cn(
+                        'flex flex-1 items-center gap-2.5 whitespace-nowrap px-4 py-3 text-sm font-semibold',
+                        optionClass(active),
+                      )}
+                    >
+                      <Icon
+                        className={cn('size-4 shrink-0', active ? 'text-gold' : 'text-muted-foreground')}
+                        aria-hidden="true"
+                      />
+                      {pickupPointLabels[id]}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
             <div>
@@ -51,26 +120,27 @@ export function RouteExplorer({
               </p>
               <ul
                 aria-labelledby="destination-label"
-                className="mt-2 flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
+                className="mt-2 flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible lg:pb-0"
               >
-                {destinations.map((item) => {
+                {options.map((item) => {
                   const active = item.slug === transfer.slug
                   return (
-                    <li key={item.slug} className="shrink-0">
+                    <li key={item.slug} className="min-w-0 shrink-0">
                       <button
                         type="button"
                         onClick={() => setSelectedSlug(item.slug)}
                         aria-pressed={active}
                         className={cn(
-                          'flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition',
-                          active
-                            ? 'border-gold bg-gold/10 text-foreground'
-                            : 'border-border bg-card text-muted-foreground hover:border-gold/40 hover:text-foreground',
+                          'flex w-full items-center justify-between gap-4 px-4 py-3 lg:gap-2 lg:px-3.5',
+                          optionClass(active),
                         )}
                       >
-                        <span className="flex items-center gap-2.5 whitespace-nowrap text-sm font-semibold">
-                          <MapPin className={cn('size-4', active ? 'text-gold' : 'text-muted-foreground')} aria-hidden="true" />
-                          {item.to}
+                        <span className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-sm font-semibold lg:gap-2">
+                          <MapPin
+                            className={cn('size-4 shrink-0', active ? 'text-gold' : 'text-muted-foreground')}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{item.to}</span>
                         </span>
                         <span className="whitespace-nowrap text-sm font-semibold text-gold">€{item.price}</span>
                       </button>
@@ -82,7 +152,10 @@ export function RouteExplorer({
           </div>
 
           <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-            <JourneyMap stops={stops} className="h-[360px] md:h-[460px]" />
+            {/* The map absorbs any spare height, so the card never ends in blank space. */}
+            <div className="relative h-[360px] md:h-[460px] lg:h-auto lg:min-h-[460px] lg:flex-1">
+              <JourneyMap stops={stops} className="absolute inset-0 h-auto md:h-auto" />
+            </div>
 
             <div className="flex flex-col gap-4 border-t border-border p-5 md:flex-row md:items-center md:justify-between">
               <div>
@@ -109,7 +182,7 @@ export function RouteExplorer({
                   Route details
                 </Link>
                 <Link
-                  href={`/reserve?transfer=${transfer.slug}`}
+                  href={`/reserve?transfer=${transfer.slug}${airportStart ? '&pickup=airport' : ''}`}
                   className="inline-flex items-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-gold-foreground shadow-sm transition hover:gap-2.5 hover:brightness-90"
                 >
                   Book this ride <ArrowRight className="size-4" aria-hidden="true" />
