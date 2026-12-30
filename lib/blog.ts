@@ -34,7 +34,9 @@ export async function getPosts() {
   return posts
     .filter((post) => post.data.status === 'published')
     .sort((a, b) =>
-      (b.data.date ?? '').localeCompare(a.data.date ?? '') || Number(b.data.panoramic) - Number(a.data.panoramic),
+      (b.data.date ?? '').localeCompare(a.data.date ?? '') ||
+      Number(b.data.panoramic) - Number(a.data.panoramic) ||
+      (b.data.updated ?? '').localeCompare(a.data.updated ?? ''),
     )
 }
 

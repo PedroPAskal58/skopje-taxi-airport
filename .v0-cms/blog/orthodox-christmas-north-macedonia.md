@@ -6,8 +6,55 @@ status: published
 category: January traditions
 metaTitle: 'Orthodox Christmas in Macedonia: Why 7 January?'
 image: /images/blog-orthodox-christmas.webp
-imageAlt: Illustration of a small stone village church with snow on its tiled roof on a grey winter afternoon, with four people in winter jackets walking to the open door, one of them carrying oak twigs
-imageCaption: AI-generated illustration.
+imageAlt: 'Lamplight on the snowy paths between two domed churches on a wooded hillside at dusk'
+imageCaption: 'St Joakim Osogovski Monastery near Kriva Palanka'
+internalFooter: true
+photoCredits:
+  - image: /images/blog-orthodox-christmas.webp
+    photographer: Stotosenik
+    source: https://commons.wikimedia.org/wiki/File:Манастирот_Свети_Јоаким_Осоговски.JPG
+    license:
+      name: CC BY-SA 3.0
+      url: https://creativecommons.org/licenses/by-sa/3.0/
+    changes: Cropped
+  - image: /images/blog-orthodox-christmas-kolede.webp
+    photographer: Tosi Trajcev
+    source: https://commons.wikimedia.org/wiki/File:Палење_на_Коледарски_оган_02.jpg
+    license:
+      name: CC BY-SA 4.0
+      url: https://creativecommons.org/licenses/by-sa/4.0/
+    changes: Cropped
+  - image: /images/blog-orthodox-christmas-badnik.webp
+    photographer: Елена Геровска
+    source: https://commons.wikimedia.org/wiki/File:Бадниково_лепче_(со_паричка).jpg
+    license:
+      name: CC BY-SA 4.0
+      url: https://creativecommons.org/licenses/by-sa/4.0/
+    changes: Cropped
+  - image: /images/blog-vevcani.webp
+    photographer: Silfiriel
+    source: https://commons.wikimedia.org/wiki/File:Vevchani_springs.jpg
+    license:
+      name: CC BY-SA 3.0
+      url: https://creativecommons.org/licenses/by-sa/3.0/
+    changes: Cropped
+  - image: /images/blog-vodno-cross.webp
+    photographer: Boredjohnn
+    source: https://commons.wikimedia.org/wiki/File:Aerial_View_of_The_Millennium_Cross.jpg
+    license:
+      name: CC BY-SA 3.0
+      url: https://creativecommons.org/licenses/by-sa/3.0/
+    changes: Cropped
+relatedStories:
+  - post: vevcani
+    image: /images/blog-vevcani.webp
+    imageAlt: 'Water flows between mossy rocks at the Vevčani Springs'
+  - post: skopje-christmas-market
+    image: /images/blog-skopje-christmas-market-tree.webp
+    imageAlt: 'The lights of the New Year tree reflected on Macedonia Square in Skopje'
+  - post: vodno
+    image: /images/blog-vodno-cross.webp
+    imageAlt: 'Aerial view of the Millennium Cross above the wooded slopes of Mount Vodno'
 tags:
   - Orthodox Christmas in Macedonia
   - Orthodox Christmas
@@ -78,7 +125,7 @@ Easter is a different case. Almost every Orthodox church still works out its dat
 
 ## Kolede: the fires on 5 January
 
-![People in winter jackets standing round a bonfire of logs beside a street at night, some holding cups, with apartment blocks and parked cars behind them](/images/blog-orthodox-christmas-kolede.webp "AI-generated illustration.")
+![People gather around a stack of burning logs beside the arches of a church at night](/images/blog-orthodox-christmas-kolede.webp "Kolede at St Nicholas Church in Štip, 5 January 2016")
 
 The holiday begins outdoors. On the evening of 5 January, bonfires are lit in neighbourhoods and village squares all over the country, and people stand round them late into the night with hot rakija and wine. This is Kolede (Коледе).
 
@@ -86,7 +133,7 @@ Early the next morning it is the children's turn. They go from door to door in g
 
 ## Badnik: the bread with a coin in it
 
-![A family dining table laid for dinner, with a round loaf of bread and an oak twig in the middle, a lit candle, and dishes of baked beans, fish, stuffed cabbage leaves, potatoes, walnuts, chestnuts and dried figs](/images/blog-orthodox-christmas-badnik.webp "AI-generated illustration.")
+![A round loaf rests on a red patterned cloth with four candles burning behind it](/images/blog-orthodox-christmas-badnik.webp "A Badnik loaf with a coin baked inside")
 
 Badnik (Бадник) is 6 January, Christmas Eve and the last day of the fast. The name probably comes from an old Slavic word for staying awake. Kuzman Šapkarev, a 19th-century folklorist from Ohrid, wrote that on this night the whole household sat up instead of going to bed.
 

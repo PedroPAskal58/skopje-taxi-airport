@@ -101,7 +101,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const [post, posts] = await Promise.all([getPost(slug), getPosts()])
   if (!post) notFound()
 
-  const morePosts = posts.filter((other) => other.slug !== post.slug).slice(0, MORE_POSTS)
+  const otherPosts = posts.filter((other) => other.slug !== post.slug)
+  const { relatedStories } = post.data
+  const morePosts = relatedStories.length
+    ? relatedStories.flatMap(({ post: storySlug, image, imageAlt }) => {
+        const story = otherPosts.find((entry) => entry.slug === storySlug)
+        return story ? [{ ...story, data: { ...story.data, image, imageAlt } }] : []
+      })
+    : otherPosts.slice(0, MORE_POSTS)
 
   return (
     <>
@@ -110,7 +117,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <main>
         <BlogArticle post={post} morePosts={morePosts} />
       </main>
-      <SiteFooter />
+      <SiteFooter internalOnly={post.data.internalFooter} />
     </>
   )
 }

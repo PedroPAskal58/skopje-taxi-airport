@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { formatDate } from 'v0-cms/react'
 import { JournalRunningHead } from '@/components/blog/journal-masthead'
 import { PanoramicCover } from '@/components/blog/panoramic-cover'
-import { PostBody, figureCaption } from '@/components/blog/post-body'
+import { FigureCaption, PostBody } from '@/components/blog/post-body'
 import { PostTours } from '@/components/blog/post-tours'
 import { StoryList, kicker } from '@/components/blog/stories'
 import { SmoothAnchor } from '@/components/smooth-anchor'
@@ -27,69 +27,83 @@ function Separator() {
 
 function ClassicCover({ post }: { post: BlogPost }) {
   const image = postImage(post)
-  const { date, imageCaption } = post.data
+  const { date, imageCaption, photoCredits, portraitCover } = post.data
   const updated = postUpdated(post)
 
   return (
     <>
       <JournalRunningHead title={post.title} />
+      <header className={cn('mx-auto max-w-6xl px-6 pt-10 md:pt-14', portraitCover && 'max-md:pt-7')}>
+        <div className={cn('grid gap-8 md:gap-10', portraitCover && 'max-md:gap-6 md:grid-cols-2 md:items-center lg:gap-16')}>
+          <div className={cn(portraitCover && 'max-md:contents')}>
+            <div>
+              <p className={kicker}>{post.data.category}</p>
+              <h1 className={cn(
+                'mt-4 max-w-5xl text-balance font-serif text-4xl font-semibold leading-[1.08] text-foreground',
+                portraitCover ? 'tracking-tight sm:text-5xl md:text-[clamp(2.5rem,4.8vw,3.875rem)]' : 'md:text-6xl lg:text-7xl',
+              )}>
+                {post.title}
+              </h1>
+            </div>
+            <div className={cn('mt-6', portraitCover && 'max-md:order-last max-md:mt-0')}>
+              <p className={cn(
+                'max-w-3xl text-pretty font-serif text-xl leading-relaxed text-muted-foreground',
+                portraitCover ? 'lg:text-2xl' : 'md:text-2xl',
+              )}>
+                {post.data.description}
+              </p>
+              {/* The byline and the dates are two groups, so a narrow screen breaks between them and never leaves a stray dot. */}
+              <div className="@container mt-8 border-y border-border py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className={cn('flex flex-wrap gap-x-2.5 gap-y-1', portraitCover && 'flex-col')}>
+                  <span>
+                    By <span className="text-foreground">{site.name}</span>
+                  </span>
+                  {!portraitCover && <span className="hidden sm:inline"><Separator /></span>}
+                  <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    {date && (
+                      <span className={cn('inline-flex items-center gap-2.5', updated !== date && '@max-md:sr-only')}>
+                        <time dateTime={date}>{formatDate(date)}</time>
+                        <Separator />
+                      </span>
+                    )}
+                    {updated && updated !== date && (
+                      <>
+                        <span>Updated <time dateTime={updated}>{formatDate(updated)}</time></span>
+                        <Separator />
+                      </>
+                    )}
+                    <span>{readingMinutes(post)} min read</span>
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
 
-      <header className="mx-auto max-w-6xl px-6 pt-10 md:pt-14">
-        <p className={kicker}>{post.data.category}</p>
-        <h1 className="mt-4 max-w-5xl text-balance font-serif text-4xl font-semibold leading-[1.08] text-foreground md:text-6xl lg:text-7xl">
-          {post.title}
-        </h1>
-        <p className="mt-6 max-w-3xl text-pretty font-serif text-xl leading-relaxed text-muted-foreground md:text-2xl">
-          {post.data.description}
-        </p>
-        {/* The byline and the dates are two groups, so a narrow screen breaks between them and never leaves a stray dot. */}
-        <p className="mt-8 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-y border-border py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          <span>
-            By <span className="text-foreground">{site.name}</span>
-          </span>
-          <span className="hidden sm:inline">
-            <Separator />
-          </span>
-          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            {date && (
-              <>
-                <time dateTime={date}>{formatDate(date)}</time>
-                <Separator />
-              </>
-            )}
-            {updated && updated !== date && (
-              <>
-                <span>
-                  Updated <time dateTime={updated}>{formatDate(updated)}</time>
-                </span>
-                <Separator />
-              </>
-            )}
-            <span>{readingMinutes(post)} min read</span>
-          </span>
-        </p>
-      </header>
-
-      <figure className="mx-auto mt-8 max-w-6xl px-6 md:mt-10">
-        <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-video lg:aspect-[21/9]">
-          <Image
-            src={image.url}
-            alt={image.alt}
-            fill
-            priority
-            sizes="(min-width: 1152px) 1104px, 100vw"
-            className="object-cover"
-          />
+          <figure>
+            <div className={cn(
+              'relative overflow-hidden bg-secondary',
+              portraitCover ? 'aspect-[8/9]' : 'aspect-[4/3] sm:aspect-video lg:aspect-[21/9]',
+            )}>
+              <Image
+                src={image.url}
+                alt={image.alt}
+                fill
+                preload
+                sizes={portraitCover ? '(min-width: 1152px) 520px, (min-width: 768px) 47vw, 100vw' : '(min-width: 1152px) 1104px, 100vw'}
+                className="object-cover"
+              />
+            </div>
+            <FigureCaption src={image.url} caption={imageCaption} credits={photoCredits} />
+          </figure>
         </div>
-        {imageCaption && <figcaption className={figureCaption}>{imageCaption}</figcaption>}
-      </figure>
+      </header>
     </>
   )
 }
 
 export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: BlogPost[] }) {
   const { intro, sections } = postSections(post.body)
-  const { facts, panoramic, imageCaption } = post.data
+  const { facts, panoramic, imageCaption, photoCredits } = post.data
   const showContents = sections.length > 1
   // The opening paragraphs and the sections are separate rows so that on narrow screens the facts and
   // contents fall between them; on wide screens the sidebar spans both rows and stays beside the text.
@@ -98,12 +112,17 @@ export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: Bl
   return (
     // Long-form text is read while scrolling, so nothing in the article fades in.
     <article data-reveal="none" className="pb-16 md:pb-24">
-      {panoramic ? <PanoramicCover post={post} /> : <ClassicCover post={post} />}
-      {panoramic && imageCaption && (
-        <div className="mx-auto max-w-6xl px-6">
-          <p className={figureCaption}>{imageCaption}</p>
-        </div>
-      )}
+      {panoramic ? (
+        <figure>
+          <PanoramicCover post={post} />
+          <FigureCaption
+            src={postImage(post).url}
+            caption={imageCaption}
+            credits={photoCredits}
+            className="mx-auto max-w-6xl px-6"
+          />
+        </figure>
+      ) : <ClassicCover post={post} />}
 
       <div
         className={cn(
@@ -113,7 +132,7 @@ export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: Bl
       >
         {intro && (
           <div className="min-w-0 max-w-2xl lg:col-start-1">
-            <PostBody markdown={intro} opening />
+            <PostBody markdown={intro} credits={photoCredits} opening />
           </div>
         )}
 
@@ -172,7 +191,7 @@ export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: Bl
                   {section.heading}
                 </h2>
                 <div className="mt-5">
-                  <PostBody markdown={section.body} />
+                  <PostBody markdown={section.body} credits={photoCredits} />
                 </div>
               </section>
             ))}
@@ -188,7 +207,12 @@ export function BlogArticle({ post, morePosts }: { post: BlogPost; morePosts: Bl
             <h2 id="more-posts-title" className={railHeading}>
               More from {journal.name}
             </h2>
-            <StoryList posts={morePosts} />
+            <StoryList
+              posts={morePosts}
+              credits={post.data.relatedStories.length
+                ? [...photoCredits, ...morePosts.flatMap((story) => story.data.photoCredits)]
+                : undefined}
+            />
           </div>
         </section>
       )}

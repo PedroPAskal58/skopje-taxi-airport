@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import { FigureCaption } from '@/components/blog/post-body'
 import { postImage, postMeta, postPath, type BlogPost } from '@/lib/blog'
 import { cn } from '@/lib/utils'
 
@@ -15,7 +16,10 @@ export function LeadStory({ post }: { post: BlogPost }) {
 
   return (
     <article className="group relative grid gap-6 lg:grid-cols-12 lg:gap-10">
-      <div className="relative aspect-video overflow-hidden bg-secondary lg:order-last lg:col-span-7 lg:aspect-[4/3]">
+      <div className={cn(
+        'relative overflow-hidden bg-secondary lg:order-last lg:col-span-7',
+        post.data.portraitCover ? 'aspect-square' : 'aspect-video lg:aspect-[4/3]',
+      )}>
         <Image
           src={image.url}
           alt={image.alt}
@@ -44,20 +48,28 @@ export function LeadStory({ post }: { post: BlogPost }) {
   )
 }
 
-function StoryRow({ post }: { post: BlogPost }) {
+type PhotoCredits = BlogPost['data']['photoCredits']
+
+function StoryRow({ post, credits }: { post: BlogPost; credits?: PhotoCredits }) {
   const image = postImage(post)
 
   return (
     <article className="group relative grid gap-5 py-8 sm:grid-cols-[2fr_3fr] sm:gap-8">
-      <div className="relative aspect-video overflow-hidden bg-secondary sm:aspect-[3/2]">
-        <Image
-          src={image.url}
-          alt={image.alt}
-          fill
-          sizes="(min-width: 1152px) 290px, (min-width: 640px) 40vw, 100vw"
-          className="object-cover"
-        />
-      </div>
+      <figure>
+        <div className={cn(
+          'relative overflow-hidden bg-secondary',
+          post.data.portraitCover ? 'aspect-square' : 'aspect-video sm:aspect-[3/2]',
+        )}>
+          <Image
+            src={image.url}
+            alt={image.alt}
+            fill
+            sizes="(min-width: 1152px) 290px, (min-width: 640px) 40vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+        {credits && <FigureCaption src={image.url} credits={credits} className="relative z-10 w-fit pt-1.5" />}
+      </figure>
       <div className="flex flex-col justify-center">
         <p className={kicker}>{post.data.category}</p>
         <h3 className="mt-2 text-balance font-serif text-2xl font-semibold leading-tight text-foreground md:text-3xl">
@@ -72,12 +84,12 @@ function StoryRow({ post }: { post: BlogPost }) {
   )
 }
 
-export function StoryList({ posts, className }: { posts: BlogPost[]; className?: string }) {
+export function StoryList({ posts, className, credits }: { posts: BlogPost[]; className?: string; credits?: PhotoCredits }) {
   return (
     <ul className={cn('divide-y divide-border', className)}>
       {posts.map((post) => (
         <li key={post.slug}>
-          <StoryRow post={post} />
+          <StoryRow post={post} credits={credits} />
         </li>
       ))}
     </ul>

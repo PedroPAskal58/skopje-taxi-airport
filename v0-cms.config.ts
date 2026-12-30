@@ -36,6 +36,33 @@ export default defineConfig({
           title: 'Panoramic feature',
           description: 'Show this story first among posts from the same day. Use a short title and a wide cover with the subject on the right.',
         }).default(false),
+        portraitCover: z.boolean().meta({
+          title: 'Portrait cover',
+          description: 'Keep a tall photograph beside the headline instead of cropping it to a wide banner.',
+        }).default(false),
+        internalFooter: z.boolean().meta({
+          title: 'Site links only in the footer',
+          description: 'Use the contact and booking pages instead of external messaging and social links.',
+        }).default(false),
+        relatedStories: z.array(z.object({
+          post: fields.reference('blog'),
+          image: fields.image().min(1),
+          imageAlt: z.string().min(1),
+        })).max(3).meta({
+          title: 'Related stories',
+          description: 'Choose up to three stories and their thumbnails for this article only. Leave empty to show the latest stories.',
+        }).default([]),
+        photoCredits: z.array(z.object({
+          image: fields.image().min(1),
+          photographer: z.string().min(1),
+          source: z.url({ protocol: /^https$/ }),
+          copyright: z.string().optional(),
+          license: z.object({ name: z.string().min(1), url: z.url({ protocol: /^https$/ }) }).optional(),
+          changes: z.string().optional(),
+        })).meta({
+          title: 'Photo credits',
+          description: 'Match a photo by its image path. Credits appear in small type below the photo.',
+        }).default([]),
         imageAlt: z
           .string()
           .meta({

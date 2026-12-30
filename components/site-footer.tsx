@@ -4,7 +4,7 @@ import { site, footerNav } from '@/lib/site'
 import { SocialLinks } from '@/components/social-links'
 import { SnowBuildup } from '@/components/snow-buildup'
 
-export function SiteFooter({ phone = true }: { phone?: boolean }) {
+export function SiteFooter({ phone = true, internalOnly = false }: { phone?: boolean; internalOnly?: boolean }) {
   return (
     <footer className="relative bg-primary text-primary-foreground">
       <SnowBuildup className="snow-buildup-edge" />
@@ -27,8 +27,12 @@ export function SiteFooter({ phone = true }: { phone?: boolean }) {
             <MapPin className="size-4 text-gold" aria-hidden="true" />
             Skopje International Airport (SKP), North Macedonia
           </p>
-          <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-gold">Follow us</h3>
-          <SocialLinks tone="dark" className="mt-3" />
+          {!internalOnly && (
+            <>
+              <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-gold">Follow us</h3>
+              <SocialLinks tone="dark" className="mt-3" />
+            </>
+          )}
         </div>
 
         <div>
@@ -51,24 +55,33 @@ export function SiteFooter({ phone = true }: { phone?: boolean }) {
 
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wide text-gold">Contact & Booking</h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {phone && (
-              <li>
-                <a href={site.phoneHref} className="inline-flex items-center gap-2 text-primary-foreground/75 transition hover:text-primary-foreground">
-                  <Phone className="size-4" aria-hidden="true" /> {site.phoneDisplay}
-                </a>
-              </li>
+          <ul className="mt-4 text-sm text-primary-foreground/75 [&>li+li]:mt-2.5 [&_a]:transition [&_a:hover]:text-primary-foreground">
+            {internalOnly ? (
+              <>
+                <li><Link href="/book">Book a taxi</Link></li>
+                <li><Link href="/contact">Contact our team</Link></li>
+              </>
+            ) : (
+              <>
+                {phone && (
+                  <li>
+                    <a href={site.phoneHref} className="inline-flex items-center gap-2">
+                      <Phone className="size-4" aria-hidden="true" /> {site.phoneDisplay}
+                    </a>
+                  </li>
+                )}
+                <li>
+                  <a href={site.whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2">
+                    <MessageCircle className="size-4" aria-hidden="true" /> WhatsApp / Viber
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2">
+                    <Mail className="size-4" aria-hidden="true" /> {site.email}
+                  </a>
+                </li>
+              </>
             )}
-            <li>
-              <a href={site.whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-primary-foreground/75 transition hover:text-primary-foreground">
-                <MessageCircle className="size-4" aria-hidden="true" /> WhatsApp / Viber
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2 text-primary-foreground/75 transition hover:text-primary-foreground">
-                <Mail className="size-4" aria-hidden="true" /> {site.email}
-              </a>
-            </li>
           </ul>
         </div>
       </div>
