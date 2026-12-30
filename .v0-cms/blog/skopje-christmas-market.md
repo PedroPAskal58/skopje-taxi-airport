@@ -1,7 +1,7 @@
 ---
 title: 'Skopje Christmas Market: What the City Is Like in December'
 description: 'The Skopje Christmas market is a New Year bazaar on Macedonia Square. When to go, what a cup of mulled wine costs and what happens on 7 January.'
-date: '2026-12-28'
+date: '2026-12-29'
 status: published
 category: January traditions
 metaTitle: 'Skopje Christmas Market: Dates, Prices and What to Eat'
@@ -10,7 +10,6 @@ imageAlt: 'Red and blue lights on the New Year tree reflected in the wet paving 
 imageCaption: 'Macedonia Square, Skopje'
 portraitCover: true
 internalFooter: true
-updated: '2026-12-30'
 photoCredits:
   - image: /images/blog-skopje-christmas-market-tree.webp
     photographer: Albert Hyseni / Unsplash

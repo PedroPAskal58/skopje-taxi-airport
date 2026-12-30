@@ -1,7 +1,7 @@
 ---
 title: "Vevčani: The Springs, the Carnival and the Village 'Republic'"
 description: 'The Vevčani Carnival returns on 13–14 January 2027. A short walk to the springs explains why this village near Lake Ohrid issues its own passports.'
-date: '2026-12-29'
+date: '2026-12-30'
 status: published
 category: January traditions
 metaTitle: 'Vevčani Carnival 2027: Springs and the Village ‘Republic’'
